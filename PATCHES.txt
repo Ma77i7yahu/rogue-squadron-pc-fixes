@@ -1063,3 +1063,310 @@ Every 'old' value below has been checked against the original exe.
         ; (push imm at 0x417275) cos 0.8900 (27.1 deg) -> 2.0 (never matches). With no target the
         ; turret angles [rec+0xA4+i*4] / [rec+0xB4+i*4] are set to 0 (straight ahead, 0x417420).
         00417275  6800000040               push 0x40000000
+
+==============================================================================
+[drawdist] Draw distance x1.5 (needs widescreen; applied after it)  (28 changes + code caves)
+==============================================================================
+  The old bytes are widescreen's output: this rewrites widescreen's terrain hook (004D5723), its terrain
+  cave (005BEFB4) and its terrain piece table (x2 -> x5). The caves below use absolute addresses at
+  VA 00800C00-00800FFF: the free tail of .t16 with laser convergence + T-16, otherwise a '.dd' section
+  the installer appends (RVA 0x400000 after .conv or a .t16 at 0x3FF000, or RVA 0x3FF000 with 2 pages).
+  off 070AC8  (VA 004716C8 .text)  347a0f -> 74f838
+        ; object draw callers of the view test 0x569100 -> 0x800F40 (long range)
+        004716C7  call 0x569100 -> call 0x800F40
+  off 070BB5  (VA 004717B5 .text)  47790f -> 87f738
+        ; object draw call -> 0x800F40
+        004717B4  call 0x569100 -> call 0x800F40
+  off 070C08  (VA 00471808 .text)  f4780f -> 34f738
+        ; object draw call -> 0x800F40
+        00471807  call 0x569100 -> call 0x800F40
+  off 070DBC  (VA 004719BC .text)  40770f -> 80f538
+        ; object draw call -> 0x800F40
+        004719BB  call 0x569100 -> call 0x800F40
+  off 070E44  (VA 00471A44 .text)  b8760f -> f8f438
+        ; object draw call -> 0x800F40
+        00471A43  call 0x569100 -> call 0x800F40
+  off 073029  (VA 00473C29 .text)  d3540f -> 13d338
+        ; object draw call -> 0x800F40
+        00473C28  call 0x569100 -> call 0x800F40
+  off 0803CB  (VA 00480FCB .text)  31810e -> 71ff37
+        ; render list callback -> 0x800F40
+        00480FCA  call 0x569100 -> call 0x800F40
+  off 083573  (VA 00484173 .text)  894f0e -> c9cd37
+        ; render list callback -> 0x800F40
+        00484172  call 0x569100 -> call 0x800F40
+  off 083F84  (VA 00484B84 .text)  78450e -> b8c337
+        ; render list callback -> 0x800F40
+        00484B83  call 0x569100 -> call 0x800F40
+  off 08485D  (VA 0048545D .text)  9f3c0e -> dfba37
+        ; render list callback -> 0x800F40
+        0048545C  call 0x569100 -> call 0x800F40
+  off 0869C0  (VA 004875C0 .text)  3c1b0e -> 7c9937
+        ; render list callback -> 0x800F40
+        004875BF  call 0x569100 -> call 0x800F40
+  off 0C22F8  (VA 004C2EF8 .text)  04620a -> 44e033
+        ; render list callback -> 0x800F40
+        004C2EF7  call 0x569100 -> call 0x800F40
+  off 0C2830  (VA 004C3430 .text)  cc5c0a -> 0cdb33
+        ; render list callback -> 0x800F40
+        004C342F  call 0x569100 -> call 0x800F40
+  off 0C2C1F  (VA 004C381F .text)  dd580a -> 1dd733
+        ; render list callback -> 0x800F40
+        004C381E  call 0x569100 -> call 0x800F40
+  off 0C529D  (VA 004C5E9D .text)  5f320a -> 9fb033
+        ; render list callback -> 0x800F40
+        004C5E9C  call 0x569100 -> call 0x800F40
+  off 0CAFD7  (VA 004CBBD7 .text)  20 -> 70
+        ; level object spawn box: float in mov [ebp-0Ch],imm at 0x4CBBD2, 10.0 -> 15.0 cells
+  off 0CD1C3  (VA 004CDDC3 .text)  39b309 -> 793133
+        ; sky layer draw -> 0x800F40
+        004CDDC2  call 0x569100 -> call 0x800F40
+  off 0D4B24  (VA 004D5724 .text)  8c980e -> d8b432
+        ; terrain corners: cutscene -> stock clamp cave 0x800C00 (replaces widescreen's call 0x5BEFB4)
+        004D5723  call 0x5BEFB4 -> call 0x800C00
+  off 0D4BF1  (VA 004D57F1 .text)  8b45088b08894da88b55a88955f88b45088b4808894da48b...(218 bytes) -> e93ab53200909090f30f104e080f28d00f28d98d460cb904...(218 bytes)
+        ; terrain bbox loop: jmp dispatcher 0x800D30 (cutscene: stock loop copy at 0x800C50, else the grid-fitted loop inline from 0x4D57F9)
+        004D57F1  e93ab53200               jmp 0x800d30
+        004D57F6  90                       nop 
+        004D57F7  90                       nop 
+        004D57F8  90                       nop 
+        004D57F9  f30f104e08               movss xmm1, dword ptr [esi + 8]
+        004D57FE  0f28d0                   movaps xmm2, xmm0
+        004D5801  0f28d9                   movaps xmm3, xmm1
+        004D5804  8d460c                   lea eax, [esi + 0xc]
+        004D5807  b904000000               mov ecx, 4
+        004D580C  f30f5d00                 minss xmm0, dword ptr [eax]
+        004D5810  f30f5f10                 maxss xmm2, dword ptr [eax]
+        004D5814  f30f5d4808               minss xmm1, dword ptr [eax + 8]
+        004D5819  f30f5f5808               maxss xmm3, dword ptr [eax + 8]
+        004D581E  83c00c                   add eax, 0xc
+        004D5821  49                       dec ecx
+        004D5822  75e8                     jne 0x4d580c
+        004D5824  0f28e2                   movaps xmm4, xmm2
+        004D5827  f30f5ce0                 subss xmm4, xmm0
+        004D582B  0f28eb                   movaps xmm5, xmm3
+        004D582E  f30f5ce9                 subss xmm5, xmm1
+        004D5832  f30f5fe5                 maxss xmm4, xmm5
+        004D5836  f30f102df0ef5b00         movss xmm5, dword ptr [0x5beff0]
+        004D583E  f30f5eec                 divss xmm5, xmm4
+        004D5842  f30f112d040f8000         movss dword ptr [0x800f04], xmm5
+        004D584A  0f2f2df4ef5b00           comiss xmm5, dword ptr [0x5beff4]
+        004D5851  735f                     jae 0x4d58b2
+        004D5853  0fc6ed00                 shufps xmm5, xmm5, 0
+        004D5857  0f1036                   movups xmm6, xmmword ptr [esi]
+        004D585A  8d460c                   lea eax, [esi + 0xc]
+        004D585D  b904000000               mov ecx, 4
+        004D5862  0f1038                   movups xmm7, xmmword ptr [eax]
+        004D5865  0f5cfe                   subps xmm7, xmm6
+        004D5868  0f59fd                   mulps xmm7, xmm5
+        004D586B  0f58fe                   addps xmm7, xmm6
+        004D586E  0f1338                   movlps qword ptr [eax], xmm7
+        004D5871  0f12ff                   movhlps xmm7, xmm7
+        004D5874  f30f117808               movss dword ptr [eax + 8], xmm7
+        004D5879  83c00c                   add eax, 0xc
+        004D587C  49                       dec ecx
+        004D587D  75e3                     jne 0x4d5862
+        004D587F  0f12fe                   movhlps xmm7, xmm6
+        004D5882  f30f5cc6                 subss xmm0, xmm6
+        004D5886  f30f59c5                 mulss xmm0, xmm5
+        004D588A  f30f58c6                 addss xmm0, xmm6
+        004D588E  f30f5cd6                 subss xmm2, xmm6
+        004D5892  f30f59d5                 mulss xmm2, xmm5
+        004D5896  f30f58d6                 addss xmm2, xmm6
+        004D589A  f30f5ccf                 subss xmm1, xmm7
+        004D589E  f30f59cd                 mulss xmm1, xmm5
+        004D58A2  f30f58cf                 addss xmm1, xmm7
+        004D58A6  f30f5cdf                 subss xmm3, xmm7
+        004D58AA  f30f59dd                 mulss xmm3, xmm5
+        004D58AE  f30f58df                 addss xmm3, xmm7
+        004D58B2  f30f1145f8               movss dword ptr [ebp - 8], xmm0
+        004D58B7  f30f1155a8               movss dword ptr [ebp - 0x58], xmm2
+        004D58BC  f30f114dfc               movss dword ptr [ebp - 4], xmm1
+        004D58C1  f30f115da4               movss dword ptr [ebp - 0x5c], xmm3
+        004D58C6  5e                       pop esi
+        004D58C7  eb02                     jmp 0x4d58cb
+        004D58C9  cc                       int3 
+        004D58CA  cc                       int3 
+  off 0D7F97  (VA 004D8B97 .text)  d90510276000 -> e86482320090
+        ; after the view distance is set: call 0x800E00 (d *= 1.5 * grid fit s, stock in cutscenes)
+        004D8B97  e864823200               call 0x800e00
+        004D8B9C  90                       nop 
+  off 0D7FBB  (VA 004D8BBB .text)  8be55dc3cc -> e9a0823200
+        ; exit: jmp 0x800E60 (save scaled and stock far for the view test)
+        004D8BBB  e9a0823200               jmp 0x800e60
+  off 168500  (VA 00569100 .text)  83ec205657 -> e9db7d2900
+        ; view test entry -> 0x800EE0 (stock far unless called through 0x800F40)
+        00569100  e9db7d2900               jmp 0x800ee0
+  off 1685B0  (VA 005691B0 .text)  d85e28dfe0 -> e8ab7d2900
+        ; far compare -> 0x800F60
+        005691B0  e8ab7d2900               call 0x800f60
+  off 1687AE  (VA 005693AE .text)  d85e28dfe0 -> e8ad7b2900
+        ; far compare -> 0x800F60
+        005693AE  e8ad7b2900               call 0x800f60
+  off 1BE3B4  (VA 005BEFB4 .text)  b8a40865000f100d980865000f57d20f5c15f0ef5b000f10...(57 bytes) -> 000000000000000000000000000000000000000000000000...(57 bytes)
+        ; widescreen's corner clamp cave cleared (moved to 0x800C00, still used in cutscenes)
+  off 1BE3F2  (VA 005BEFF2 .text)  f441caf249710000f441caf24971 -> 74420000803f0000000000000000
+        ; constants at 0x5BEFF0: 61.0 (grid cells) and 1.0 for the grid fit (were the clamp's 30.5, 1e30, 30.5, 1e30)
+  off 1C088A  (VA 005C148A .rdata)  10 -> a2
+        ; level object spawn radius^2 float at 0x5C1488: 144 -> 324 (12 -> 18 cells)
+  off 1EC768  (VA 005EDF68 .data)  1405b004b004b004b004b00460047805e803e803b0044c04...(40 bytes) -> b20cb80bb80bb80bb80bb80bf00aac0dc409c409b80bbe0a...(40 bytes)
+        ; terrain pieces per frame: widescreen's x2 -> x5
+        ; 1300, 1200, 1200, 1200, 1200, 1200, 1120, 1400, 1000, 1000, 1200, 1100, 1080, 1150, 1200, 1200, 1200, 1200, 1200, 800 ->
+        ; 3250, 3000, 3000, 3000, 3000, 3000, 2800, 3500, 2500, 2500, 3000, 2750, 2700, 2875, 3000, 3000, 3000, 3000, 3000, 2000
+
+[drawdist caves] VA 00800C00-00800FFF (1024 bytes)
+        00800C00  803dcf41700000           cmp byte ptr [0x7041cf], 0
+        00800C07  7432                     je 0x800c3b
+        00800C09  b8a4086500               mov eax, 0x6508a4
+        00800C0E  0f100d98086500           movups xmm1, xmmword ptr [0x650898]
+        00800C15  0f57d2                   xorps xmm2, xmm2
+        00800C18  0f5c15f00d8000           subps xmm2, xmmword ptr [0x800df0]
+        00800C1F  0f1000                   movups xmm0, xmmword ptr [eax]
+        00800C22  0f5cc1                   subps xmm0, xmm1
+        00800C25  0f5d05f00d8000           minps xmm0, xmmword ptr [0x800df0]
+        00800C2C  0f5fc2                   maxps xmm0, xmm2
+        00800C2F  0f58c1                   addps xmm0, xmm1
+        00800C32  0f1100                   movups xmmword ptr [eax], xmm0
+        00800C35  040c                     add al, 0xc
+        00800C37  3cd4                     cmp al, 0xd4
+        00800C39  72e4                     jb 0x800c1f
+        00800C3B  d905b43f7000             fld dword ptr [0x703fb4]
+        00800C41  c3                       ret 
+        00800C50  8b4508                   mov eax, dword ptr [ebp + 8]
+        00800C53  8b08                     mov ecx, dword ptr [eax]
+        00800C55  894da8                   mov dword ptr [ebp - 0x58], ecx
+        00800C58  8b55a8                   mov edx, dword ptr [ebp - 0x58]
+        00800C5B  8955f8                   mov dword ptr [ebp - 8], edx
+        00800C5E  8b4508                   mov eax, dword ptr [ebp + 8]
+        00800C61  8b4808                   mov ecx, dword ptr [eax + 8]
+        00800C64  894da4                   mov dword ptr [ebp - 0x5c], ecx
+        00800C67  8b55a4                   mov edx, dword ptr [ebp - 0x5c]
+        00800C6A  8955fc                   mov dword ptr [ebp - 4], edx
+        00800C6D  c745f001000000           mov dword ptr [ebp - 0x10], 1
+        00800C74  eb09                     jmp 0x800c7f
+        00800C76  8b45f0                   mov eax, dword ptr [ebp - 0x10]
+        00800C79  83c001                   add eax, 1
+        00800C7C  8945f0                   mov dword ptr [ebp - 0x10], eax
+        00800C7F  837df005                 cmp dword ptr [ebp - 0x10], 5
+        00800C83  0f8da1000000             jge 0x800d2a
+        00800C89  8b4df0                   mov ecx, dword ptr [ebp - 0x10]
+        00800C8C  6bc90c                   imul ecx, ecx, 0xc
+        00800C8F  8b5508                   mov edx, dword ptr [ebp + 8]
+        00800C92  d9040a                   fld dword ptr [edx + ecx]
+        00800C95  d85df8                   fcomp dword ptr [ebp - 8]
+        00800C98  dfe0                     fnstsw ax
+        00800C9A  f6c401                   test ah, 1
+        00800C9D  7411                     je 0x800cb0
+        00800C9F  8b45f0                   mov eax, dword ptr [ebp - 0x10]
+        00800CA2  6bc00c                   imul eax, eax, 0xc
+        00800CA5  8b4d08                   mov ecx, dword ptr [ebp + 8]
+        00800CA8  8b1401                   mov edx, dword ptr [ecx + eax]
+        00800CAB  8955f8                   mov dword ptr [ebp - 8], edx
+        00800CAE  eb25                     jmp 0x800cd5
+        00800CB0  8b45f0                   mov eax, dword ptr [ebp - 0x10]
+        00800CB3  6bc00c                   imul eax, eax, 0xc
+        00800CB6  8b4d08                   mov ecx, dword ptr [ebp + 8]
+        00800CB9  d90401                   fld dword ptr [ecx + eax]
+        00800CBC  d85da8                   fcomp dword ptr [ebp - 0x58]
+        00800CBF  dfe0                     fnstsw ax
+        00800CC1  f6c441                   test ah, 0x41
+        00800CC4  750f                     jne 0x800cd5
+        00800CC6  8b55f0                   mov edx, dword ptr [ebp - 0x10]
+        00800CC9  6bd20c                   imul edx, edx, 0xc
+        00800CCC  8b4508                   mov eax, dword ptr [ebp + 8]
+        00800CCF  8b0c10                   mov ecx, dword ptr [eax + edx]
+        00800CD2  894da8                   mov dword ptr [ebp - 0x58], ecx
+        00800CD5  8b55f0                   mov edx, dword ptr [ebp - 0x10]
+        00800CD8  6bd20c                   imul edx, edx, 0xc
+        00800CDB  8b4508                   mov eax, dword ptr [ebp + 8]
+        00800CDE  d9441008                 fld dword ptr [eax + edx + 8]
+        00800CE2  d85dfc                   fcomp dword ptr [ebp - 4]
+        00800CE5  dfe0                     fnstsw ax
+        00800CE7  f6c401                   test ah, 1
+        00800CEA  7412                     je 0x800cfe
+        00800CEC  8b4df0                   mov ecx, dword ptr [ebp - 0x10]
+        00800CEF  6bc90c                   imul ecx, ecx, 0xc
+        00800CF2  8b5508                   mov edx, dword ptr [ebp + 8]
+        00800CF5  8b440a08                 mov eax, dword ptr [edx + ecx + 8]
+        00800CF9  8945fc                   mov dword ptr [ebp - 4], eax
+        00800CFC  eb27                     jmp 0x800d25
+        00800CFE  8b4df0                   mov ecx, dword ptr [ebp - 0x10]
+        00800D01  6bc90c                   imul ecx, ecx, 0xc
+        00800D04  8b5508                   mov edx, dword ptr [ebp + 8]
+        00800D07  d9440a08                 fld dword ptr [edx + ecx + 8]
+        00800D0B  d85da4                   fcomp dword ptr [ebp - 0x5c]
+        00800D0E  dfe0                     fnstsw ax
+        00800D10  f6c441                   test ah, 0x41
+        00800D13  7510                     jne 0x800d25
+        00800D15  8b45f0                   mov eax, dword ptr [ebp - 0x10]
+        00800D18  6bc00c                   imul eax, eax, 0xc
+        00800D1B  8b4d08                   mov ecx, dword ptr [ebp + 8]
+        00800D1E  8b540108                 mov edx, dword ptr [ecx + eax + 8]
+        00800D22  8955a4                   mov dword ptr [ebp - 0x5c], edx
+        00800D25  e94cffffff               jmp 0x800c76
+        00800D2A  e99c4bcdff               jmp 0x4d58cb
+        00800D2F  00803dcf4170             add byte ptr [eax + 0x7041cf3d], al
+        00800D35  0000                     add byte ptr [eax], al
+        00800D37  0f8513ffffff             jne 0x800c50
+        00800D3D  56                       push esi
+        00800D3E  8b7508                   mov esi, dword ptr [ebp + 8]
+        00800D41  f30f1006                 movss xmm0, dword ptr [esi]
+        00800D45  e9af4acdff               jmp 0x4d57f9
+        ; 00800DF0-00800DFF clamp constants: 30.5, 1e30, 30.5, 1e30
+        00800DF0  30.5 1e+30 30.5 1e+30
+        00800E00  803dcf41700000           cmp byte ptr [0x7041cf], 0
+        00800E07  7547                     jne 0x800e50
+        00800E09  f30f1005000f8000         movss xmm0, dword ptr [0x800f00]
+        00800E11  f30f5905040f8000         mulss xmm0, dword ptr [0x800f04]
+        00800E19  f30f5d05f4ef5b00         minss xmm0, dword ptr [0x5beff4]
+        00800E21  f30f5f050c0f8000         maxss xmm0, dword ptr [0x800f0c]
+        00800E29  f30f1105000f8000         movss dword ptr [0x800f00], xmm0
+        00800E31  d90510276000             fld dword ptr [0x602710]
+        00800E37  d915100f8000             fst dword ptr [0x800f10]
+        00800E3D  d80d080f8000             fmul dword ptr [0x800f08]
+        00800E43  d80d000f8000             fmul dword ptr [0x800f00]
+        00800E49  d91510276000             fst dword ptr [0x602710]
+        00800E4F  c3                       ret 
+        00800E50  d90510276000             fld dword ptr [0x602710]
+        00800E56  d915100f8000             fst dword ptr [0x800f10]
+        00800E5C  c3                       ret 
+        00800E5D  cc                       int3 
+        00800E5E  cc                       int3 
+        00800E5F  cc                       int3 
+        00800E60  50                       push eax
+        00800E61  8b4128                   mov eax, dword ptr [ecx + 0x28]
+        00800E64  a3140f8000               mov dword ptr [0x800f14], eax
+        00800E69  d905100f8000             fld dword ptr [0x800f10]
+        00800E6F  d83540155c00             fdiv dword ptr [0x5c1540]
+        00800E75  d82d100f8000             fsubr dword ptr [0x800f10]
+        00800E7B  d80584155c00             fadd dword ptr [0x5c1584]
+        00800E81  d80d30155c00             fmul dword ptr [0x5c1530]
+        00800E87  d91d180f8000             fstp dword ptr [0x800f18]
+        00800E8D  58                       pop eax
+        00800E8E  8be5                     mov esp, ebp
+        00800E90  5d                       pop ebp
+        00800E91  c3                       ret 
+        00800EE0  c6051c0f800000           mov byte ptr [0x800f1c], 0
+        00800EE7  83ec20                   sub esp, 0x20
+        00800EEA  56                       push esi
+        00800EEB  57                       push edi
+        00800EEC  e91482d6ff               jmp 0x569105
+        ; 00800F00-00800F3F data: +00 grid fit s, +04 grid ratio r, +08 mult 1.5, +0C 1/mult, +10 saved d, +14 scaled far, +18 stock far, +1C view test flag
+        00800F00  0000803f0000803f0000c03fabaa2a3f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+        00800F40  c6051c0f800001           mov byte ptr [0x800f1c], 1
+        00800F47  83ec20                   sub esp, 0x20
+        00800F4A  56                       push esi
+        00800F4B  57                       push edi
+        00800F4C  e9b481d6ff               jmp 0x569105
+        00800F60  50                       push eax
+        00800F61  803d1c0f800000           cmp byte ptr [0x800f1c], 0
+        00800F68  7513                     jne 0x800f7d
+        00800F6A  8b4628                   mov eax, dword ptr [esi + 0x28]
+        00800F6D  3b05180f8000             cmp eax, dword ptr [0x800f18]
+        00800F73  7e08                     jle 0x800f7d
+        00800F75  d81d180f8000             fcomp dword ptr [0x800f18]
+        00800F7B  eb03                     jmp 0x800f80
+        00800F7D  d85e28                   fcomp dword ptr [esi + 0x28]
+        00800F80  58                       pop eax
+        00800F81  dfe0                     fnstsw ax
+        00800F83  c3                       ret 

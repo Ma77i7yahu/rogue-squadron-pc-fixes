@@ -1,4 +1,4 @@
-// 2026-11-25: random option sets on the CD, Steam and GOG installers (reflection, nothing written by the
+﻿// 2026-11-25: random option sets on the CD, Steam and GOG installers (reflection, nothing written by the
 // installers). Checks: every set builds; Steam/GOG output == CD output apart from their known bytes;
 // the CD output read back by LoadFolder ticks exactly the options that were built.
 // Usage: combotest <cd inst> <cd dir> <steam inst> <steam dir> <gog inst> <gog dir> <scratch dir> [count]
@@ -28,7 +28,7 @@ class T {
     Directory.CreateDirectory(scratch);
     File.WriteAllBytes(Path.Combine(scratch, "Rogue Squadron.original.EXE"), orig);
     string[] keys = { "deadzone", "aimassist", "convergence", "rlflight", "lasers", "linear", "smallmoves", "ceiling", "widescreen",
-                      "t16", "anycraft", "kessel", "nonah", "bios", "failselect", "repair", "gunsight", "hudnumbers", "onelife", "falconaim" };
+                      "t16", "anycraft", "kessel", "nonah", "bios", "failselect", "repair", "gunsight", "hudnumbers", "onelife", "falconaim", "drawdist" };
     var rnd = new Random(7);
     int bad = 0, n = 0;
     for (int c = 0; c < count; c++) {

@@ -1,6 +1,6 @@
 # Star Wars: Rogue Squadron 3D (PC) – Widescreen and Flight Mods
 
-Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadron 3D**: 16:9 widescreen, stick deadzone and response fixes, aim assist removal or laser auto-convergence, a single orange crosshair, bigger HUD numbers, a one-life hard mode, a playable T-16 Skyhopper, any craft on the airspeeder missions and on Rescue on Kessel, and more. Each mod can be turned on or off on its own, and the installer keeps a backup so you can change options or undo everything at any time.
+Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadron 3D**: 16:9 widescreen, a longer draw distance, stick deadzone and response fixes, aim assist removal or laser auto-convergence, a single orange crosshair, bigger HUD numbers, a one-life hard mode, a playable T-16 Skyhopper, any craft on the airspeeder missions and on Rescue on Kessel, and more. Each mod can be turned on or off on its own, and the installer keeps a backup so you can change options or undo everything at any time.
 
 **This is a patch only.** No game files are included. You need your own copy of the game.
 
@@ -10,9 +10,9 @@ Get the latest version from the [**Releases**](https://github.com/Ma77i7yahu/rog
 
 | Your copy | Download | Instructions |
 |---|---|---|
-| CD, with the official v1.2 update | `RogueSquadronMods-CD-v1.5.zip` | [README-CD](docs/README-CD.md) |
-| Steam | `RogueSquadronMods-Steam-v1.5.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
-| GOG | `RogueSquadronMods-GOG-v1.5.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
+| CD, with the official v1.2 update | `RogueSquadronMods-CD-v1.6.zip` | [README-CD](docs/README-CD.md) |
+| Steam | `RogueSquadronMods-Steam-v1.6.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
+| GOG | `RogueSquadronMods-GOG-v1.6.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
 
 Each zip holds the installer, its README and `PATCHES.txt`. The installer checks your exe's MD5 and won't touch a version it doesn't recognise. `SHA256SUMS.txt` on the release page lets you check your download.
 
@@ -30,6 +30,7 @@ Each zip holds the installer, its README and `PATCHES.txt`. The installer checks
 | Small stick movement fix | On | Tested |
 | Higher airspeeder ceiling | On | Tested |
 | 16:9 widescreen (Hor+) | On | Tested at 1920 x 1080 |
+| Draw distance x1.5 (needs widescreen) | Off | Tested on Corellia and other missions |
 | T-16 Skyhopper as a selectable craft | Off | Tested in full missions (1.3 changes tested) |
 | Any craft on the airspeeder missions | Off | Tested on mission 7 and one other |
 | Any craft on Rescue on Kessel, all with the ion cannon | Off | Tested |

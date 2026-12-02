@@ -191,6 +191,16 @@ class InstallerForm : Form {
         wsRow.Controls.Add(new Label { Text = "Resolution:", AutoSize = true, Margin = new Padding(16, 6, 0, 0) });
         wsRow.Controls.Add(res);
         Panel(g2).Controls.Add(wsRow);
+        Check(g2, "drawdist", "Draw distance x1.5 (needs widescreen)",
+            "Pushes the fog back to 1.5 times its distance, so you can see about half as far again. The fog looks " +
+            "the same as in the stock game, just further away.\r\n\r\n" +
+            "Everything follows the fog: the terrain, the objects drawn on it, and the point where level objects " +
+            "(buildings, turrets, walkers) are created, so buildings appear as the fog clears instead of popping in on " +
+            "bare ground. Enemy ground units are therefore also created further out than in the stock game.\r\n\r\n" +
+            "Kept as in the stock game: cutscenes, and the check that keeps enemy fighters from appearing in plain " +
+            "view, so waves still arrive on time. Terrain pieces per frame go up to five times stock (instead of " +
+            "widescreen's twice) for the larger area.\r\n\r\n" +
+            "Status: tested on Corellia (buildings, TIE Bomber timing, ending cutscene) and other missions.");
 
         var g4 = Group(root, "Miscellaneous improvements");
         Check(g4, "t16", "T-16 Skyhopper as a selectable craft",
@@ -322,6 +332,9 @@ class InstallerForm : Form {
         Opt("aimassist").Box.Enabled = ok && !On("convergence");
         rlButton.Enabled = ok && On("rlflight");
         res.Enabled = On("widescreen") && ok;
+        // draw distance replaces three widescreen runs and builds on the rest
+        if (!On("widescreen")) Set("drawdist", false);
+        Opt("drawdist").Box.Enabled = ok && On("widescreen");
     }
 
     // RL flight with any tight-turn button is the same patch: compare with the tested mask (button 9)
@@ -433,9 +446,12 @@ class InstallerForm : Form {
         bool clean = ReferenceEquals(baseExe, cur);
         foreach (var k in new[] { "deadzone", "aimassist", "linear", "smallmoves", "ceiling", "gunsight", "hudnumbers", "bios" })
             Set(k, clean || PatchFor(k).IsIn(cur));
-        // versions 1.0-1.4 had no terrain piece budget run (0x1EC768): those installs still read as widescreen
-        Set("widescreen", clean || PatchFor("widescreen").IsIn(cur)
+        // versions 1.0-1.4 had no terrain piece budget run (0x1EC768): those installs still read as widescreen.
+        // Draw distance rewrites three widescreen runs, so with it installed widescreen is in too.
+        bool dd = !clean && PatchFor("drawdist").IsIn(cur);
+        Set("widescreen", clean || dd || PatchFor("widescreen").IsIn(cur)
             || new Patch("widescreen", PatchFor("widescreen").Runs.Where(r => r.Offset != PoolOffset).ToArray()).IsIn(cur));
+        Set("drawdist", dd);
         Set("onelife", !clean && PatchFor("onelife").IsIn(cur));
         // the T-16 section rewrites the section count (0xDE) and SizeOfImage (0x128) that convergence also sets
         Set("convergence", !clean && new Patch("convergence", PatchFor("convergence").Runs.Where(r => r.Offset != 0xDE && r.Offset != 0x129).ToArray()).IsIn(cur));
@@ -465,9 +481,11 @@ class InstallerForm : Form {
     byte[] Build(List<string> applied) {
         var keys = new List<string>();
         // convergence before rlflight: RL flight's code goes into the section convergence adds
-        foreach (var k in new[] { "deadzone", "aimassist", "falconaim", "linear", "widescreen", "ceiling", "smallmoves", "convergence", "rlflight", "lasers", "anycraft", "kessel", "nonah", "bios", "repair", "gunsight", "hudnumbers", "onelife", "failselect" })
+        // drawdist right after widescreen: its old bytes are widescreen's output
+        foreach (var k in new[] { "deadzone", "aimassist", "falconaim", "linear", "widescreen", "drawdist", "ceiling", "smallmoves", "convergence", "rlflight", "lasers", "anycraft", "kessel", "nonah", "bios", "repair", "gunsight", "hudnumbers", "onelife", "failselect" })
             if (On(k)) keys.Add(k);
         if (keys.Contains("rlflight") && !keys.Contains("convergence")) throw new InvalidOperationException("Rogue Leader flight needs laser convergence.");
+        if (keys.Contains("drawdist") && !keys.Contains("widescreen")) throw new InvalidOperationException("Draw distance needs widescreen.");
         if (keys.Contains("convergence")) keys.Remove("aimassist");
 
         int len = Math.Max(baseExe.Length, keys.Select(k => PatchFor(k).End).DefaultIfEmpty(0).Max());
@@ -484,6 +502,8 @@ class InstallerForm : Form {
         if (keys.Contains("rlflight"))
             Buffer.BlockCopy(BitConverter.GetBytes(1 << rlButton.SelectedIndex), 0, img, PatchData.RlButtonOffset, 4);
         if (On("t16")) { img = AddT16(img, keys.Contains("kessel")); applied.Add(Opt("t16").Title); }
+        // after the T-16: its section must keep the RVA its runs were built for
+        if (keys.Contains("drawdist")) img = AddDrawDist(img);
         if (keys.Contains("widescreen")) {
             var r = Resolutions[res.SelectedIndex];
             Buffer.BlockCopy(BitConverter.GetBytes(r[0]), 0, img, PatchData.ResolutionOffset, 4);
@@ -529,6 +549,50 @@ class InstallerForm : Form {
             Buffer.BlockCopy(r.New, 0, outp, r.Offset, r.New.Length);
         }
         Buffer.BlockCopy(sec, 0, outp, img.Length, size);
+        return outp;
+    }
+
+    // The draw distance code caves use absolute addresses at VA 0x800C00..0x800FFF. With convergence and
+    // the T-16 that is the unused tail of the ".t16" section (RVA 0x400000); otherwise a ".dd" section is
+    // appended that maps it: at RVA 0x400000 after ".conv" or a ".t16" at 0x3FF000, or at RVA 0x3FF000
+    // (2 pages) when no section has been added.
+    static byte[] AddDrawDist(byte[] img) {
+        var cave = PatchData.DrawDistCave;
+        int crva = PatchData.DrawDistCaveVa - 0x400000;
+        int pe = BitConverter.ToInt32(img, 0x3C);
+        int n = BitConverter.ToUInt16(img, pe + 6);
+        int tab = pe + 24 + BitConverter.ToUInt16(img, pe + 20);
+        for (int s = 0; s < n; s++) {
+            int h = tab + s * 40;
+            int vs = BitConverter.ToInt32(img, h + 8), va = BitConverter.ToInt32(img, h + 12);
+            int rs = BitConverter.ToInt32(img, h + 16), ptr = BitConverter.ToInt32(img, h + 20);
+            if (crva < va || crva >= va + Math.Max(vs, rs)) continue;
+            if (crva + cave.Length > va + Math.Min(vs, rs)) throw new InvalidOperationException("No room for the draw distance code at VA 0x" + PatchData.DrawDistCaveVa.ToString("X"));
+            int fo = ptr + crva - va;
+            for (int i = 0; i < cave.Length; i++)
+                if (img[fo + i] != 0) throw new InvalidOperationException("The draw distance code area at VA 0x" + PatchData.DrawDistCaveVa.ToString("X") + " is in use");
+            var copy = (byte[])img.Clone();
+            Buffer.BlockCopy(cave, 0, copy, fo, cave.Length);
+            return copy;
+        }
+        int last = tab + (n - 1) * 40;
+        int lvs = BitConverter.ToInt32(img, last + 8), lva = BitConverter.ToInt32(img, last + 12), lrs = BitConverter.ToInt32(img, last + 16);
+        int rva = (lva + Math.Max(lvs, lrs) + 0xFFF) & ~0xFFF;
+        if (rva != 0x3FF000 && rva != 0x400000) throw new InvalidOperationException("Unexpected section layout for draw distance (next RVA 0x" + rva.ToString("X") + ")");
+        int size = (crva & ~0xFFF) + 0x1000 - rva, hd = tab + n * 40;
+        for (int i = 0; i < 40; i++) if (img[hd + i] != 0) throw new InvalidOperationException("No free section header for draw distance");
+        var outp = new byte[img.Length + size];
+        Buffer.BlockCopy(img, 0, outp, 0, img.Length);
+        var name = new byte[] { (byte)'.', (byte)'d', (byte)'d', 0, 0, 0, 0, 0 };
+        Buffer.BlockCopy(name, 0, outp, hd, 8);
+        Buffer.BlockCopy(BitConverter.GetBytes(size), 0, outp, hd + 8, 4);          // VirtualSize
+        Buffer.BlockCopy(BitConverter.GetBytes(rva), 0, outp, hd + 12, 4);          // VirtualAddress
+        Buffer.BlockCopy(BitConverter.GetBytes(size), 0, outp, hd + 16, 4);         // SizeOfRawData
+        Buffer.BlockCopy(BitConverter.GetBytes(img.Length), 0, outp, hd + 20, 4);   // PointerToRawData
+        Buffer.BlockCopy(BitConverter.GetBytes(unchecked((int)0xE0000020)), 0, outp, hd + 36, 4);
+        Buffer.BlockCopy(BitConverter.GetBytes((ushort)(n + 1)), 0, outp, pe + 6, 2);
+        Buffer.BlockCopy(BitConverter.GetBytes(rva + size), 0, outp, pe + 0x50, 4); // SizeOfImage
+        Buffer.BlockCopy(cave, 0, outp, img.Length + crva - rva, cave.Length);
         return outp;
     }
 

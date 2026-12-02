@@ -27,6 +27,7 @@ The installer only accepts the unmodified v1.2 exe (2,492,928 bytes, MD5 `2D5EE8
 | Small stick movement fix | On | Tested |
 | Higher airspeeder ceiling | On | Tested |
 | 16:9 widescreen (Hor+) | On | Tested at 1920 x 1080 |
+| Draw distance x1.5 (needs widescreen) | Off | Tested on Corellia and other missions |
 | T-16 Skyhopper as a selectable craft | Off | Tested in full missions (1.3 changes tested) |
 | Any craft on the airspeeder missions | Off | Tested on mission 7 and one other |
 | Any craft on Rescue on Kessel, all with the ion cannon | Off | Tested |
@@ -38,7 +39,7 @@ The installer only accepts the unmodified v1.2 exe (2,492,928 bytes, MD5 `2D5EE8
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested (hidden lives number not yet flown) |
 
-Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
+Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
 
 ### Remove per-craft stick deadzones
 Rogue Squadron applies three deadzones to the stick:
@@ -117,6 +118,16 @@ The airspeeder and V-wing have a ceiling that follows the terrain: the ground he
 Known limits:
 - The 2D HUD and menus are still stretched.
 - Every menu resolution uses 16:9, so pick the widescreen one.
+
+### Draw distance x1.5 (needs widescreen)
+Pushes the fog back to 1.5 times its distance. The fog looks the same as in the stock game, just further away, and everything that used to appear at the fog line now appears at the new one.
+- **View distance:** the per-frame view distance (and with it the fog and the far clipping distance) is multiplied by 1.5. Where the terrain grid can't reach that far, the factor is reduced just enough to keep the ground under the fog, so no bare terrain edge shows.
+- **Terrain:** the terrain box loop fits the 64x64 grid to the longer view (replacing widescreen's corner clamp, which still runs in cutscenes), and the terrain pieces per frame go up to five times stock instead of widescreen's twice.
+- **Objects:** everything drawn on the terrain (craft, walkers, buildings, the render-list objects) uses the longer distance.
+- **Level objects:** buildings, turrets and ground units are only created once you're within a fixed range (12 cells), which in the stock game sits at about the fog line. The range is raised to 18 cells, so buildings appear as the fog clears instead of popping in on bare ground. Enemy ground units are therefore also created further out than in the stock game.
+- **Kept as in the stock game:** cutscenes, and the visibility check that keeps enemy fighters from being created in plain view, so waves (the opening TIEs, the Corellia TIE Bombers) still arrive on time.
+
+The code goes in the T-16's code section when that is installed together with laser convergence, otherwise the installer adds a small section of its own.
 
 ### T-16 Skyhopper as a selectable craft
 The T-16 from Beggar's Canyon is complete in the game (model, cockpit, flight code), but you can only fly it in that bonus level. This option makes it selectable on every mission that allows the X-wing. With the airspeeder missions option it's offered on those too.
