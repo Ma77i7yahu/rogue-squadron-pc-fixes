@@ -179,6 +179,7 @@ class InstallerForm : Form {
             "Includes:\r\n- terrain generated across the full width (no jagged edges)\r\n- radar map back inside its ring\r\n" +
             "- terrain distance x1.16 so the fog still hides the terrain edge\r\n" +
             "- a terrain-grid overflow fix (stops the white screen / broken terrain when Moff Seerden's shuttle lands)\r\n" +
+            "- twice the terrain pieces per frame (stops the black ground in Corellia's ending cutscene)\r\n" +
             "- the chosen 16:9 resolution replaces 1280x1024 in the video menu. Select it in Options > Video.\r\n\r\n" +
             "Known limits: the 2D HUD and menus are still stretched. All menu resolutions use 16:9, so pick the widescreen one.\r\n\r\n" +
             "Status: tested at 1920x1080. Other resolutions are untested.");
@@ -339,6 +340,9 @@ class InstallerForm : Form {
         using (var m = MD5.Create()) return BitConverter.ToString(m.ComputeHash(b)).Replace("-", "").ToLowerInvariant();
     }
     static Patch PatchFor(string key) { return PatchData.Groups.First(p => p.Key == key); }
+    // widescreen run added in 1.5: per-mission terrain piece budget table (0x5EDF68, 20 x u16) doubled, so the
+    // wider 16:9 view no longer runs out of pieces (black ground in Corellia's ending cutscene)
+    const int PoolOffset = 0x1EC768;
 
     void LoadFolder() {
         baseExe = null;
@@ -427,8 +431,11 @@ class InstallerForm : Form {
 
         // reflect what is installed now (defaults for a clean exe)
         bool clean = ReferenceEquals(baseExe, cur);
-        foreach (var k in new[] { "deadzone", "aimassist", "linear", "smallmoves", "widescreen", "ceiling", "gunsight", "hudnumbers", "bios" })
+        foreach (var k in new[] { "deadzone", "aimassist", "linear", "smallmoves", "ceiling", "gunsight", "hudnumbers", "bios" })
             Set(k, clean || PatchFor(k).IsIn(cur));
+        // versions 1.0-1.4 had no terrain piece budget run (0x1EC768): those installs still read as widescreen
+        Set("widescreen", clean || PatchFor("widescreen").IsIn(cur)
+            || new Patch("widescreen", PatchFor("widescreen").Runs.Where(r => r.Offset != PoolOffset).ToArray()).IsIn(cur));
         Set("onelife", !clean && PatchFor("onelife").IsIn(cur));
         // the T-16 section rewrites the section count (0xDE) and SizeOfImage (0x128) that convergence also sets
         Set("convergence", !clean && new Patch("convergence", PatchFor("convergence").Runs.Where(r => r.Offset != 0xDE && r.Offset != 0x129).ToArray()).IsIn(cur));
@@ -448,7 +455,7 @@ class InstallerForm : Form {
             var old13 = (byte[])r.New.Clone(); old13[10] = 0x10; old13[11] = 0x27;
             Set("nonah", new Patch("nonah", new[] { new Run(r.Offset, r.Old, old13) }).IsIn(cur));
         }
-        if (!clean && PatchFor("widescreen").IsIn(cur)) {
+        if (!clean && On("widescreen")) {
             int w = BitConverter.ToInt32(cur, PatchData.ResolutionOffset), h = BitConverter.ToInt32(cur, PatchData.ResolutionOffset + 4);
             for (int i = 0; i < Resolutions.Length; i++) if (Resolutions[i][0] == w && Resolutions[i][1] == h) res.SelectedIndex = i;
         }

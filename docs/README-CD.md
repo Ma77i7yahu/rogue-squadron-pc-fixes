@@ -112,6 +112,7 @@ The airspeeder and V-wing have a ceiling that follows the terrain: the ground he
 - **Radar:** the radar map's sideways position and scale are multiplied by 4/3 (0.55 → 0.733 and 0.13 → 0.173), which puts it back inside its ring.
 - **Draw distance:** the wider pyramid pulled the far terrain edge about 10–15% closer straight ahead. A small code cave multiplies the terrain distance by 1.16 so the fog hides the edge again.
 - **Terrain grid overflow:** the terrain builder fills a fixed 64x64 grid with no bounds checks. The wider view could overflow it, which corrupted the terrain scale and the fog. The visible symptom was a white screen and broken terrain when Moff Seerden's shuttle lands in *Moff Seerden's Revenge*. A second code cave clamps the four frustum corners to ±30.5 cells around the camera.
+- **Terrain piece budget:** each mission has a fixed budget of terrain pieces per frame (400-700). The wider view could run out of them in high camera shots, and the rest of the ground was then not drawn (black ground under the city in the *Defection at Corellia* ending cutscene). The budgets are doubled.
 
 Known limits:
 - The 2D HUD and menus are still stretched.

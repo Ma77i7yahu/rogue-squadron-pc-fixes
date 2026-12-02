@@ -73,7 +73,7 @@ Every 'old' value below has been checked against the original exe.
         0040EF51  eb4d                 jmp 0x40efa0
 
 ==============================================================================
-[widescreen] 16:9 widescreen (Hor+) with terrain, radar and draw-distance fixes  (8 changes)
+[widescreen] 16:9 widescreen (Hor+) with terrain, radar and draw-distance fixes  (9 changes)
 ==============================================================================
   off 0001D8  (PE header)  99df -> 00e0
         ; .text VirtualSize 0x1BDF99 -> 0x1BE000 so the code caves at 5BEFA0.. are mapped
@@ -115,6 +115,10 @@ Every 'old' value below has been checked against the original exe.
         005BEFF0  0000f441caf249710000f441caf24971 dd 30.5, 1e+30, 30.5, 1e+30
   off 1C0944  (VA 005C1544 .rdata)  000080 -> abaaaa
         ; terrain view-pyramid corner x (-4 -> -16/3): -4.0000 -> -5.3333
+  off 1EC768  (VA 005EDF68 .data)  8a02580258025802580258023002bc02f401f40158022602...(40 bytes) -> 1405b004b004b004b004b00460047805e803e803b0044c04...
+        ; terrain pieces per frame, per mission (20 x u16, read at 0042A48E -> pool 703F90): doubled, 400-700 -> 800-1400.
+        ; The wider 16:9 view ran out of pieces in high camera shots and the builder (004D63FF) stopped, leaving black ground
+        ; (Corellia ending cutscene). New values: 1300, 1200, 1200, 1200, 1200, 1200, 1120, 1400, 1000, 1000, 1200, 1100, 1080, 1150, 1200, 1200, 1200, 1200, 1200, 800
 
 ==============================================================================
 [smallmoves] Small stick movement fix  (3 changes)
