@@ -55,6 +55,7 @@ Repeat this after each run of the mod installer (start the game once, quit, unti
 | Single solid orange crosshair | On | Tested |
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested |
+| Sunset sky on Defection at Corellia | Off | Tested (full mission and ending cutscene) |
 
 Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). The Glide renderer turns off "Bigger, centred HUD numbers". Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
 
@@ -206,6 +207,9 @@ The torpedo/missile count in the bottom-left corner is small and sits off-centre
 
 ### One life (hard mode)
 Every mission normally starts with three lives. With this option you get one, so being shot down fails the mission and you restart it from the beginning. The lives number in the top-left would always read 1, so it's hidden; the craft icon and the torpedo count stay. The infinite-lives cheat code still works, because it adds its life before the check. 2 edits: the starting lives (3 to 1) and the HUD entry that draws the lives number.
+
+### Sunset sky on Defection at Corellia
+Defection at Corellia gets the sunset sky of Imperial Construction Yards (orange clouds) in place of its own. Each mission loads its sky as `level/sky_` plus its level number, with a few missions sharing another's (Prisons of Kessel uses Rescue on Kessel's), and this option points Corellia (level 3) at sky 6. Corellia's fog and sky colours are near-black, which showed as a black band between the new sky and the horizon, so the option also gives Corellia Imperial Construction Yards' sky and haze colours: distant hills and buildings now fade into a warm haze that matches the bottom of the sky. Applies to the mission and its cutscenes; every other mission is unchanged. The ground and buildings keep Corellia's own darker lighting, which is part of the mission's terrain and building data.
 
 ## Not included
 - **Glide wrappers (dgVoodoo 2, nGlide):** third-party. The Glide option needs one, but it isn't included (see the Glide section above).

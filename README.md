@@ -1,6 +1,6 @@
 # Star Wars: Rogue Squadron 3D (PC) – Widescreen and Flight Mods
 
-Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadron 3D**: 16:9 widescreen, a longer draw distance, the game's 3dfx Glide renderer (through a Glide wrapper), stick deadzone and response fixes, aim assist removal or laser auto-convergence, a single orange crosshair, bigger HUD numbers, a one-life hard mode, a playable T-16 Skyhopper, any craft on the airspeeder missions and on Rescue on Kessel, and more. Each mod can be turned on or off on its own, and the installer keeps a backup so you can change options or undo everything at any time.
+Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadron 3D**: 16:9 widescreen, a longer draw distance, the game's 3dfx Glide renderer (through a Glide wrapper), stick deadzone and response fixes, aim assist removal or laser auto-convergence, a single orange crosshair, bigger HUD numbers, a one-life hard mode, a sunset sky for Defection at Corellia, a playable T-16 Skyhopper, any craft on the airspeeder missions and on Rescue on Kessel, and more. Each mod can be turned on or off on its own, and the installer keeps a backup so you can change options or undo everything at any time.
 
 **This is a patch only.** No game files are included. You need your own copy of the game.
 
@@ -10,9 +10,9 @@ Get the latest version from the [**Releases**](https://github.com/Ma77i7yahu/rog
 
 | Your copy | Download | Instructions |
 |---|---|---|
-| CD, with the official v1.2 update | `RogueSquadronMods-CD-v1.7.zip` | [README-CD](docs/README-CD.md) |
-| Steam | `RogueSquadronMods-Steam-v1.7.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
-| GOG | `RogueSquadronMods-GOG-v1.7.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
+| CD, with the official v1.2 update | `RogueSquadronMods-CD-v1.8.zip` | [README-CD](docs/README-CD.md) |
+| Steam | `RogueSquadronMods-Steam-v1.8.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
+| GOG | `RogueSquadronMods-GOG-v1.8.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
 
 Each zip holds the installer, its README and `PATCHES.txt`. The installer checks your exe's MD5 and won't touch a version it doesn't recognise. `SHA256SUMS.txt` on the release page lets you check your download.
 
@@ -42,6 +42,7 @@ Each zip holds the installer, its README and `PATCHES.txt`. The installer checks
 | Single solid orange crosshair | On | Tested |
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested |
+| Sunset sky on Defection at Corellia | Off | Tested (full mission and ending cutscene) |
 
 What each one changes, and how, is explained in the README for your version.
 

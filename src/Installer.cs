@@ -289,10 +289,16 @@ class InstallerForm : Form {
             "restart it from the beginning. The lives number in the top-left (which would always read 1) is hidden; " +
             "the craft icon and torpedo count stay. The infinite-lives cheat code still works.\r\n\r\n" +
             "Status: tested.");
+        Check(g4, "corsky", "Sunset sky on Defection at Corellia",
+            "Defection at Corellia gets the sunset sky of Imperial Construction Yards (orange clouds) in place of its " +
+            "own, with that mission's sky and haze colours, so the horizon blends into a warm haze instead of " +
+            "near-black. Applies to the mission and its cutscenes; every other mission is unchanged. The ground and " +
+            "buildings keep Corellia's own darker lighting.\r\n\r\n" +
+            "Status: tested (full mission and ending cutscene).");
 
         // info box
         info.Multiline = true; info.ReadOnly = true; info.ScrollBars = ScrollBars.Vertical;
-        info.Size = new Size(640, 110); info.BackColor = SystemColors.Info;
+        info.Size = new Size(640, 88); info.BackColor = SystemColors.Info;
         info.Text = "Point at an option to see what it does.";
         root.Controls.Add(info);
 
@@ -366,6 +372,20 @@ class InstallerForm : Form {
         new Run(0x175F0B, new byte[] { 0x20, 0x03 }, new byte[] { 0x58, 0x03 }),
         new Run(0x175F1C, new byte[] { 0x58, 0x02 }, new byte[] { 0xE0, 0x01 }) });
     const int GlideW = 856, GlideH = 480;
+
+    // Corellia sky (1.8). Sky loader 0x4CD590 loads "level/sky_%c" from the level number [0x704220] after a
+    // remap (9->8, 0x10->0, 0x11->5); the remap at 0x4CD64F is rewritten compactly with level 3 (Corellia) -> 6
+    // (Imperial Construction Yards). Corellia's row of the per-level table (0x5F8EB4, 0x30 each) takes level
+    // 6's +0x14 sky value and +0x18 / +0x1C sky and fog colours (Corellia's near-black fog showed as a black band).
+    static readonly Patch CorSky = new Patch("corsky", new[] {
+        new Run(0xCBE4F, Hex("8b4dfc898d50ffffff83bd50ffffff09741483bd50ffffff10741483bd50ffffff117414eb19c745fc08000000eb10c745fc00000000eb07c745fc05000000"),
+                         Hex("8b45fc83f8097502b00883f8107502b00083f8117502b00583f8037502b0068945fc9090909090909090909090909090909090909090909090909090909090")),
+        new Run(0x1F7758, Hex("000040400d0f13ff101010ff"), Hex("0000c03fa89880ffa89880ff")) });
+    static byte[] Hex(string h) {
+        var b = new byte[h.Length / 2];
+        for (int i = 0; i < b.Length; i++) b[i] = Convert.ToByte(h.Substring(i * 2, 2), 16);
+        return b;
+    }
 
     // RL flight with any tight-turn button is the same patch: compare with the tested mask (button 9)
     static bool RlIsIn(byte[] exe, out int button) {
@@ -502,6 +522,7 @@ class InstallerForm : Form {
             Set("nonah", new Patch("nonah", new[] { new Run(r.Offset, r.Old, old13) }).IsIn(cur));
         }
         Set("glide", !clean && GlideDevice.IsIn(cur));
+        Set("corsky", !clean && CorSky.IsIn(cur));
         if (!clean && On("widescreen")) {
             int w = BitConverter.ToInt32(cur, PatchData.ResolutionOffset), h = BitConverter.ToInt32(cur, PatchData.ResolutionOffset + 4);
             for (int i = 0; i < Resolutions.Length; i++) if (Resolutions[i][0] == w && Resolutions[i][1] == h) res.SelectedIndex = i;
@@ -550,6 +571,14 @@ class InstallerForm : Form {
                 Buffer.BlockCopy(r.New, 0, img, r.Offset, r.New.Length);
             }
             applied.Add(Opt("glide").Title.Split('(')[0].Trim() + (keys.Contains("widescreen") ? " (856 x 480 in the Glide mode list)" : ""));
+        }
+        if (On("corsky")) {
+            foreach (var r in CorSky.Runs) {
+                for (int i = 0; i < r.Old.Length; i++)
+                    if (img[r.Offset + i] != r.Old[i]) throw new InvalidOperationException("Unexpected bytes at 0x" + r.Offset.ToString("X") + " for corsky");
+                Buffer.BlockCopy(r.New, 0, img, r.Offset, r.New.Length);
+            }
+            applied.Add(Opt("corsky").Title);
         }
         return img;
     }

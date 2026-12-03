@@ -1392,3 +1392,17 @@ Every 'old' value below has been checked against the original exe.
         chosen 16:9 size: a menu entry Glide can't open (e.g. 1920x1080) crashes the Glide renderer
         (renderer pool free-list corruption) before the first mission, even when it isn't selected.
   The option also leaves [hudnumbers] out (tuned for Direct3D's 1080p font).
+[corsky] Sunset sky on Defection at Corellia  (2 changes)
+==============================================================================
+  off 0CBE4F  (VA 004CD64F .text)  63 bytes
+        8b4dfc898d50ffffff83bd50ffffff09741483bd50ffffff10741483bd50ffffff117414eb19c745fc08000000eb10c745fc00000000eb07c745fc05000000
+     -> 8b45fc83f8097502b00883f8107502b00083f8117502b00583f8037502b0068945fc + 29 x 90
+        ; sky loader 0x4CD590 (sky.c) loads "level/sky_%c" from the level number [0x704220] after a remap
+        ; (9->8, 0x10->0, 0x11->5). Rewritten compactly with the same three cases plus level 3 (Corellia)
+        ; -> 6 (Imperial Construction Yards):
+        ;   mov eax,[ebp-4] / cmp eax,9 / jne / mov al,8 / cmp eax,10h / jne / mov al,0 / cmp eax,11h / jne
+        ;   / mov al,5 / cmp eax,3 / jne / mov al,6 / mov [ebp-4],eax / nop x29
+  off 1F7758  (VA 005F8F58 .data)  000040400d0f13ff101010ff -> 0000c03fa89880ffa89880ff
+        ; Corellia's row (level 3) of the per-level table at VA 5F8EB4 (0x30 bytes per level) takes level 6's
+        ; values: +0x14 sky value 3.0 -> 1.5 (read by 0x46D5EF), +0x18 sky colour ARGB ff130f0d -> ff8098a8
+        ; (0x46D64A), +0x1C fog colour RGB 10 10 10 -> a8 98 80 (0x46D604 -> fog set at 0x4D8909).
