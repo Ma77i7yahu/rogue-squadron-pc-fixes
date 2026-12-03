@@ -254,7 +254,7 @@ class InstallerForm : Form {
             "shot down.\r\n\r\n" +
             "Lowers that to 8,000 (the Rebel shuttles have 2,000), so a sustained attack brings one down. Only " +
             "craft with that huge health value are changed.\r\n\r\n" +
-            "Status: tested at 2,000 (too weak), 10,000 and 20,000 health; the final 8,000 is not yet flown.");
+            "Status: tested.");
         Check(g4, "bios", "Kasan Moor's biography always reachable",
             "Kasan Moor's page in Options > Biographies is only reachable once the game thinks you've got far " +
             "enough, and on some finished pilots the arrow from Wes Janson's page to hers never appears.\r\n\r\n" +
@@ -270,7 +270,7 @@ class InstallerForm : Form {
             "Gives the same repair to the A-wing, V-wing, airspeeder, TIE Interceptor and T-16. Like the X-wing " +
             "losing its R2 unit, these craft stop repairing for the rest of that life once their health drops below " +
             "a quarter (there's no droid speech, as there's no droid). The Falcon keeps repairing as in the stock game.\r\n\r\n" +
-            "Status: repair tested by our tester; the below-a-quarter cut-off is new, not yet flown.");
+            "Status: tested.");
         Check(g4, "gunsight", "Single solid orange crosshair",
             "The crosshair is two green rings: a big one close to the craft that the lasers never go through, and a " +
             "small one further out where the shots actually meet. The pale green is also hard to see against the " +
@@ -288,7 +288,7 @@ class InstallerForm : Form {
             "You start every mission with one life instead of three, so being shot down fails the mission and you " +
             "restart it from the beginning. The lives number in the top-left (which would always read 1) is hidden; " +
             "the craft icon and torpedo count stay. The infinite-lives cheat code still works.\r\n\r\n" +
-            "Status: one life tested; the hidden lives number is new, not yet flown.");
+            "Status: tested.");
 
         // info box
         info.Multiline = true; info.ReadOnly = true; info.ScrollBars = ScrollBars.Vertical;

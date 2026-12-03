@@ -35,13 +35,13 @@ Each zip holds the installer, its README and `PATCHES.txt`. The installer checks
 | T-16 Skyhopper as a selectable craft | Off | Tested in full missions (1.3 changes tested) |
 | Any craft on the airspeeder missions | Off | Tested on mission 7 and one other |
 | Any craft on Rescue on Kessel, all with the ion cannon | Off | Tested |
-| Killable Imperial landing craft (The Search for the Nonah) | Off | Tested at 2,000, 10,000 and 20,000 health; final 8,000 not yet flown |
+| Killable Imperial landing craft (The Search for the Nonah) | Off | Tested |
 | Kasan Moor's biography always reachable | On | Tested |
 | Game over returns to mission select | Off | Tested |
-| Every craft repairs itself | Off | Repair tested; 25% cut-off not yet flown |
+| Every craft repairs itself | Off | Tested |
 | Single solid orange crosshair | On | Tested |
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
-| One life (hard mode) | Off | Tested (hidden lives number not yet flown) |
+| One life (hard mode) | Off | Tested |
 
 What each one changes, and how, is explained in the README for your version.
 

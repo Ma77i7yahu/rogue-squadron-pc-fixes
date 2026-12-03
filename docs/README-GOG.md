@@ -48,13 +48,13 @@ Repeat this after each run of the mod installer (start the game once, quit, unti
 | T-16 Skyhopper as a selectable craft | Off | Tested in full missions (1.3 changes tested) |
 | Any craft on the airspeeder missions | Off | Tested on mission 7 and one other |
 | Any craft on Rescue on Kessel, all with the ion cannon | Off | Tested |
-| Killable Imperial landing craft (The Search for the Nonah) | Off | Tested at 2,000, 10,000 and 20,000 health; final 8,000 not yet flown |
+| Killable Imperial landing craft (The Search for the Nonah) | Off | Tested |
 | Kasan Moor's biography always reachable | On | Tested |
 | Game over returns to mission select | Off | Tested |
-| Every craft repairs itself | Off | Repair tested; 25% cut-off not yet flown |
+| Every craft repairs itself | Off | Tested |
 | Single solid orange crosshair | On | Tested |
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
-| One life (hard mode) | Off | Tested (hidden lives number not yet flown) |
+| One life (hard mode) | Off | Tested |
 
 Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). The Glide renderer turns off "Bigger, centred HUD numbers". Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
 
@@ -183,7 +183,7 @@ A level's craft list starts from its default craft, and the X-wing, A-wing and V
 Rescue on Kessel only lets you fly the Y-wing, because you need its ion cannon to stop the prison trains. This option lets you pick any craft you've unlocked there; the Y-wing stays available and is still the hangar default. On this mission every craft gets the ion cannon as its secondary weapon (in place of torpedoes or missiles), with unlimited shots like the Y-wing, and the HUD hides the ammo number for it as it does for the Y-wing. With the T-16 option, the T-16's ion shots are aimed at its crosshair like its lasers.
 
 ### Killable Imperial landing craft (The Search for the Nonah)
-The three Imperial landing craft in The Search for the Nonah aren't marked invulnerable; they just start with 1,000,000 health (the Rebel shuttles have 2,000, an AT-ST 400), so nothing you have can bring one down. This option lowers that to 8,000 when the shuttle's health is set up. Only shuttles with a health of 65,536 or more are changed, so the Rebel shuttles keep theirs. A kill may not add to your score, because the game gave these craft no score value. 2,000 was tested and felt too weak, 10,000 and 20,000 were tested, and 8,000 is the value our tester asked for, not yet flown.
+The three Imperial landing craft in The Search for the Nonah aren't marked invulnerable; they just start with 1,000,000 health (the Rebel shuttles have 2,000, an AT-ST 400), so nothing you have can bring one down. This option lowers that to 8,000 when the shuttle's health is set up. Only shuttles with a health of 65,536 or more are changed, so the Rebel shuttles keep theirs. A kill may not add to your score, because the game gave these craft no score value. 2,000 was tested and felt too weak, 10,000 and 20,000 were tested, and 8,000 is the value our tester settled on, also tested.
 
 ### Kasan Moor's biography always reachable
 Options → Biographies has six pages: Wedge, Dack, Hobbie, Zev, Wes Janson and Kasan Moor. The arrow from Janson's page to Kasan's only appears once the game thinks you've got far enough, and on some pilots who have finished the game it never appears. This removes that check, so all six pages can always be read. One 2-byte change.
