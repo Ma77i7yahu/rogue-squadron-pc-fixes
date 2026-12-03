@@ -1,6 +1,6 @@
 # Star Wars: Rogue Squadron 3D (PC, Steam version) – Widescreen and Flight Mods
 
-Optional fixes for the **Steam** release of **Star Wars: Rogue Squadron 3D**. Each one can be turned on or off on its own. All of them are changes to `Rogue Squadron.EXE`, except the in-game toggle for laser convergence, which edits `Bundle.002` (backed up first). The CD and GOG versions have their own installers.
+Optional fixes for the **Steam** release of **Star Wars: Rogue Squadron 3D**. Each one can be turned on or off on its own. All of them are changes to `Rogue Squadron.EXE`, except the in-game toggle for laser convergence, which edits `Bundle.002` (backed up first), and the Corellia lighting, a 28-byte edit to `DATA\OUT\DATA.DAT` that is undone when you turn it off. The CD and GOG versions have their own installers.
 
 ## Installing
 
@@ -48,7 +48,7 @@ The installer only accepts the Steam exe unwrapped with Steamless (2,492,928 byt
 | Single solid orange crosshair | On | Tested |
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested |
-| Sunset sky on Defection at Corellia | Off | Tested (full mission and ending cutscene) |
+| Sunset sky and lighting on Defection at Corellia | Off | Tested (full mission and ending cutscene) |
 
 Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). The Glide renderer turns off "Bigger, centred HUD numbers". Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
 
@@ -201,8 +201,8 @@ The torpedo/missile count in the bottom-left corner is small and sits off-centre
 ### One life (hard mode)
 Every mission normally starts with three lives. With this option you get one, so being shot down fails the mission and you restart it from the beginning. The lives number in the top-left would always read 1, so it's hidden; the craft icon and the torpedo count stay. The infinite-lives cheat code still works, because it adds its life before the check. 2 edits: the starting lives (3 to 1) and the HUD entry that draws the lives number.
 
-### Sunset sky on Defection at Corellia
-Defection at Corellia gets the sunset sky of Imperial Construction Yards (orange clouds) in place of its own. Each mission loads its sky as `level/sky_` plus its level number, with a few missions sharing another's (Prisons of Kessel uses Rescue on Kessel's), and this option points Corellia (level 3) at sky 6. Corellia's fog and sky colours are near-black, which showed as a black band between the new sky and the horizon, so the option also gives Corellia Imperial Construction Yards' sky and haze colours: distant hills and buildings now fade into a warm haze that matches the bottom of the sky. Applies to the mission and its cutscenes; every other mission is unchanged. The ground and buildings keep Corellia's own darker lighting, which is part of the mission's terrain and building data.
+### Sunset sky and lighting on Defection at Corellia
+Defection at Corellia gets the sunset sky of Imperial Construction Yards (orange clouds) in place of its own. Each mission loads its sky as `level/sky_` plus its level number, with a few missions sharing another's (Prisons of Kessel uses Rescue on Kessel's), and this option points Corellia (level 3) at sky 6. Corellia's fog and sky colours are near-black, which showed as a black band between the new sky and the horizon, so the option also gives Corellia Imperial Construction Yards' sky and haze colours: distant hills and buildings now fade into a warm haze that matches the bottom of the sky. Applies to the mission and its cutscenes; every other mission is unchanged. Corellia's ground and buildings are lit for night too. Each level's terrain data in `DATA\OUT\DATA.DAT` carries its own lighting: an ambient light, a light for buildings and objects, and a sun. The option gives Corellia the sunset lighting of Gerrard V (ambient 24 to 85, buildings 184 to 207, sun colour 32,48,48 to 169,64,46; Corellia's sun direction is kept), so the ground and buildings match the sunset sky. This is a 28-byte change in `DATA.DAT`, the only mod outside the exe and `Bundle.002`: the installer finds Corellia's lighting by its exact bytes and puts the original values back when you untick the option or restore the original exe, so no backup copy of the large file is needed.
 
 ## Not included
 - **Glide wrappers (dgVoodoo 2, nGlide):** third-party. The Glide option needs one, but it isn't included (see the Glide section above).

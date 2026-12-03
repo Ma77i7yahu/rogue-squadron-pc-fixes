@@ -289,11 +289,12 @@ class InstallerForm : Form {
             "restart it from the beginning. The lives number in the top-left (which would always read 1) is hidden; " +
             "the craft icon and torpedo count stay. The infinite-lives cheat code still works.\r\n\r\n" +
             "Status: tested.");
-        Check(g4, "corsky", "Sunset sky on Defection at Corellia",
+        Check(g4, "corsky", "Sunset sky and lighting on Defection at Corellia",
             "Defection at Corellia gets the sunset sky of Imperial Construction Yards (orange clouds) in place of its " +
             "own, with that mission's sky and haze colours, so the horizon blends into a warm haze instead of " +
-            "near-black. Applies to the mission and its cutscenes; every other mission is unchanged. The ground and " +
-            "buildings keep Corellia's own darker lighting.\r\n\r\n" +
+            "near-black. The ground and buildings, which are lit for night, get Gerrard V's sunset lighting (stored " +
+            "in the game data, DATA\\OUT\\DATA.DAT). Applies to the mission and its cutscenes; every other mission " +
+            "is unchanged.\r\n\r\n" +
             "Status: tested (full mission and ending cutscene).");
 
         // info box
@@ -381,6 +382,14 @@ class InstallerForm : Form {
         new Run(0xCBE4F, Hex("8b4dfc898d50ffffff83bd50ffffff09741483bd50ffffff10741483bd50ffffff117414eb19c745fc08000000eb10c745fc00000000eb07c745fc05000000"),
                          Hex("8b45fc83f8097502b00883f8107502b00083f8117502b00583f8037502b0068945fc9090909090909090909090909090909090909090909090909090909090")),
         new Run(0x1F7758, Hex("000040400d0f13ff101010ff"), Hex("0000c03fa89880ffa89880ff")) });
+
+    // Corellia lighting (1.9, part of the sky option). Each level's terrain (DATA.DAT level/lv_X) points to a
+    // lights block: ambient RGB, object light RGB, then the sun (RGB floats). Corellia's (lv_3) is lit for
+    // night (ambient 24, objects 184, sun 32,48,48); it takes Gerrard V's (lv_4) sunset values (ambient 85,
+    // objects 207, sun 169,64,46), keeping its sun direction. Found by its first 28 bytes (unique in DATA.DAT).
+    static readonly byte[] LightOld = Hex("9500000018181800b8b8b80000000042000040420000404200000000");
+    static readonly byte[] LightNew = Hex("9500000055555500cfcfcf0000002943000080420000384200000000");
+    const string DataRel = @"DATA\OUT\DATA.DAT";
     static byte[] Hex(string h) {
         var b = new byte[h.Length / 2];
         for (int i = 0; i < b.Length; i++) b[i] = Convert.ToByte(h.Substring(i * 2, 2), 16);
@@ -693,7 +702,45 @@ class InstallerForm : Form {
         }
     }
 
-    void WriteExe(byte[] img, string done, bool menu) {
+    // Index of the only occurrence of p in d; -1 if none, -2 if more than one.
+    static int Find(byte[] d, byte[] p) {
+        int hit = -1;
+        for (int i = 0; i + p.Length <= d.Length; i++) {
+            if (d[i] != p[0]) continue;
+            int j = 1;
+            while (j < p.Length && d[i + j] == p[j]) j++;
+            if (j < p.Length) continue;
+            if (hit >= 0) return -2;
+            hit = i;
+        }
+        return hit;
+    }
+
+    // The lighting part of the Corellia sky option lives in DATA\OUT\DATA.DAT: writes Gerrard V's values
+    // when wanted, otherwise puts Corellia's own back (both are known, so no backup file is needed).
+    // Problems here never stop the exe install: Corellia then simply keeps its darker lighting.
+    static string ApplyLight(string dir, bool want) {
+        string p = Path.Combine(dir, DataRel);
+        try {
+            if (!File.Exists(p))
+                return want ? "\"" + DataRel + "\" wasn't found, so Corellia's ground and buildings keep their darker lighting (the sunset sky is installed)." : "";
+            byte[] d = File.ReadAllBytes(p);
+            int at = Find(d, want ? LightOld : LightNew), done = Find(d, want ? LightNew : LightOld);
+            if (at < 0) {
+                if (done >= 0 || !want) return "";
+                return "Corellia's lighting wasn't found in \"" + DataRel + "\" (different game data?), so its ground and buildings keep their darker lighting (the sunset sky is installed).";
+            }
+            byte[] put = want ? LightNew : LightOld;
+            using (var f = new FileStream(p, FileMode.Open, FileAccess.Write)) { f.Position = at; f.Write(put, 0, put.Length); }
+            return want ? "Corellia's sunset lighting was written to \"" + DataRel + "\" (unticking the option puts the original values back)."
+                        : "Corellia's original lighting was put back in \"" + DataRel + "\".";
+        } catch (Exception ex) {
+            return want ? "Corellia's lighting couldn't be changed (" + ex.Message + "), so its ground and buildings keep their darker lighting."
+                        : "Corellia's original lighting couldn't be put back in \"" + DataRel + "\" (" + ex.Message + ").";
+        }
+    }
+
+    void WriteExe(byte[] img, string done, bool menu, bool light) {
         string dir = folder.Text.Trim().Trim('"');
         string exe = Path.Combine(dir, ExeName), bak = Path.Combine(dir, BackupName);
         try {
@@ -722,6 +769,8 @@ class InstallerForm : Form {
         }
         string m = ApplyMenu(dir, menu);
         if (m.Length > 0) done += "\r\n\r\n" + m;
+        m = ApplyLight(dir, light);
+        if (m.Length > 0) done += "\r\n\r\n" + m;
         MessageBox.Show(this, done, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
         LoadFolder();
     }
@@ -738,13 +787,13 @@ class InstallerForm : Form {
                                 (On("widescreen") ? " In the game, open Options > Video and select 856 x 480." : "");
         else if (On("widescreen")) msg += "\r\n\r\nIn the game, open Options > Video and select the widescreen resolution.";
         msg += "\r\n\r\nYour untouched exe is saved as \"" + BackupName + "\".";
-        WriteExe(img, msg, On("convergence"));
+        WriteExe(img, msg, On("convergence"), On("corsky"));
     }
 
     void DoRestore() {
         if (baseExe == null) return;
         if (MessageBox.Show(this, "Put the original, unmodified exe back?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        WriteExe(baseExe, "The original exe has been restored. Every mod is removed.", false);
+        WriteExe(baseExe, "The original exe has been restored. Every mod is removed.", false, false);
     }
 
     [STAThread]
