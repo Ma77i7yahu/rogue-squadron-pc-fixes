@@ -9,7 +9,7 @@ Optional fixes for the **GOG** release of **Star Wars: Rogue Squadron 3D**. Each
 3. Tick the options you want. Point at any option to see what it does.
 4. Click **Install selected**.
 5. Start the game once and quit, then turn off Windows XP compatibility mode as described below. Do this before creating a pilot.
-6. If you chose widescreen, start the game, open **Options → Video** and select the widescreen resolution. It replaces 1280 x 1024 in the list.
+6. If you chose widescreen, start the game, open **Options → Video** and select the widescreen resolution. It replaces 1280 x 1024 in the list. If you also chose the Glide renderer, select 856 x 480 instead.
 
 On first use the installer saves the GOG exe as `Rogue Squadron.original.EXE` (and `Bundle.002` as `Bundle.002.original` when you choose laser convergence). Every later install rebuilds the exe from that backup, so you can run the installer again at any time to change options. It shows the options that are installed now. **Restore original exe** removes every exe mod.
 
@@ -44,6 +44,7 @@ Repeat this after each run of the mod installer (start the game once, quit, unti
 | Higher airspeeder ceiling | On | Tested |
 | 16:9 widescreen (Hor+) | On | Tested at 1920 x 1080 |
 | Draw distance x1.5 (needs widescreen) | Off | Tested on Corellia and other missions |
+| 3dfx Glide renderer (needs a Glide wrapper) | Off | Tested with dgVoodoo 2.55 and nGlide 2.10 at 856 x 480 |
 | T-16 Skyhopper as a selectable craft | Off | Tested in full missions (1.3 changes tested) |
 | Any craft on the airspeeder missions | Off | Tested on mission 7 and one other |
 | Any craft on Rescue on Kessel, all with the ion cannon | Off | Tested |
@@ -55,7 +56,7 @@ Repeat this after each run of the mod installer (start the game once, quit, unti
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested (hidden lives number not yet flown) |
 
-Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
+Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). The Glide renderer turns off "Bigger, centred HUD numbers". Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
 
 ### Remove per-craft stick deadzones
 Rogue Squadron applies three deadzones to the stick:
@@ -145,6 +146,19 @@ Pushes the fog back to 1.5 times its distance. The fog looks the same as in the 
 
 The code goes in the T-16's code section when that is installed together with laser convergence, otherwise the installer adds a small section of its own.
 
+### 3dfx Glide renderer (needs a Glide wrapper)
+Rogue Squadron has a second renderer next to Direct3D, written for 3dfx Voodoo cards (Glide). Through a Glide wrapper it gives sharper textures than the Direct3D renderer, and with dgVoodoo also antialiased edges, drawn at your desktop resolution. The wrapper is third-party and not included (see below).
+- **Device:** the game normally picks its video device by the name saved in the registry. This option makes it always take the first Glide device (the same as starting it with `-d -1`), so no registry editing is needed. With no Glide wrapper the game falls back to Direct3D.
+- **Resolution (with widescreen):** Glide only has fixed resolutions, and its only 16:9 one is 856 x 480. The game also offers just three modes on a Glide device (640 x 480, 800 x 600, 1024 x 768), and a larger resolution anywhere in the video menu crashes the Glide renderer before the first mission. So with this option the menu gets 856 x 480 instead of the 16:9 resolution, and 856 x 480 replaces 800 x 600 in the Glide mode list. The wrapper still renders the 3D at full resolution; the 2D HUD is drawn at 856 x 480 and scaled up. Without widescreen the stock 4:3 modes stay.
+- **HUD numbers:** "Bigger, centred HUD numbers" is turned off. It's tuned for Direct3D's small font; Glide's font is drawn at 856 x 480, so it's already big.
+
+To go back to Direct3D, run the installer again without this option.
+
+**Setting up a Glide wrapper.** Either of these works (both tested):
+- **dgVoodoo 2** (recommended, settings stay in the game folder): download a dgVoodoo 2 zip from https://github.com/dege-diosg/dgVoodoo2/releases (tested: v2.55). Copy `Glide2x.dll` from its `3Dfx` folder into the game folder. If you already use dgVoodoo's `DDraw.dll` for the menus, take `Glide2x.dll` from the same version. Run `dgVoodooCpl.exe` from the zip in the game folder and, on the Glide tab, set the resolution to your desktop resolution (or edit the `[Glide]` section of `dgVoodoo.conf`). Tested settings: `VideoCard = other_greater`, `OnboardRAM = 128`, `Resolution = h:1920, v:1080, refrate:119`, `Antialiasing = 8x`, `ForceVerticalSync = true`. Pick a card with at least 8 MB: the game offers fewer modes on smaller cards.
+- **nGlide** (installs into Windows, so its settings apply to every Glide game): install nGlide 2.10 from https://www.zeus-software.com/downloads/nglide and in its configurator set Screen resolution to your desktop resolution and Aspect ratio to Entire screen.
+
+Then start the game, open **Options â†’ Video** and select **856 x 480**.
 ### T-16 Skyhopper as a selectable craft
 The T-16 from Beggar's Canyon is complete in the game (model, cockpit, flight code), but you can only fly it in that bonus level. This option makes it selectable on every mission that allows the X-wing. With the airspeeder missions option it's offered on those too.
 
@@ -194,6 +208,7 @@ The torpedo/missile count in the bottom-left corner is small and sits off-centre
 Every mission normally starts with three lives. With this option you get one, so being shot down fails the mission and you restart it from the beginning. The lives number in the top-left would always read 1, so it's hidden; the craft icon and the torpedo count stay. The infinite-lives cheat code still works, because it adds its life before the check. 2 edits: the starting lives (3 to 1) and the HUD entry that draws the lives number.
 
 ## Not included
+- **Glide wrappers (dgVoodoo 2, nGlide):** third-party. The Glide option needs one, but it isn't included (see the Glide section above).
 - **DxWrapper, dinput.dll camera fix, rsLauncher, wingman.dll:** these are third-party files some setups use (the Wingman camera fix works with the GOG version too). They're not part of these mods and the installer doesn't touch them.
 - **Roll sensitivity boost (1024 → 800 divisor):** tried, then reverted. The problem it targeted turned out to be worn joystick hardware.
 

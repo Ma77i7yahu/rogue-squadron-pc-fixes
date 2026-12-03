@@ -1369,4 +1369,26 @@ Every 'old' value below has been checked against the original exe.
         00800F7D  d85e28                   fcomp dword ptr [esi + 0x28]
         00800F80  58                       pop eax
         00800F81  dfe0                     fnstsw ax
-        00800F83  c3                       ret 
+        00800F83  c3                       ret
+
+==============================================================================
+2026-12-03 additions (version 1.7). Hand-written group (src\Installer.cs: GlideDevice, GlideModes).
+==============================================================================
+
+==============================================================================
+[glide] 3dfx Glide renderer (needs a Glide wrapper)  (1 change, + 2 with widescreen, + menu entry)
+==============================================================================
+  off 1F708C  (VA 005F888C .data)  feffffff -> ffffffff
+        ; video device override, default -2 (pick the device named by the registry VDEVICE value) -> -1
+        ; (first Glide device, same as the -d -1 command line switch). Device select fn 0x46BB80; with no
+        ; Glide device in the list the loop ends on the last (Direct3D) device.
+  With widescreen only:
+  off 175F0B  (VA 00576B0B .text)  2003 -> 5803
+        ; Glide device mode list (fn 0x576880): mode 2 width 800 -> 856  (66 C7 46 06 imm16)
+  off 175F1C  (VA 00576B1C .text)  5802 -> e001
+        ; mode 2 height 600 -> 480  (66 C7 46 08 imm16). Glide's own table at VA 63B3B8 maps 856x480
+        ; to GR_RESOLUTION_856x480 (10). The mode count is 1/2/3 by board memory (<4 / <8 / >=8 MB).
+  [resolution] entry (off 201D80, see above) = 856 x 480 (58 03 00 00 / e0 01 00 00) instead of the
+        chosen 16:9 size: a menu entry Glide can't open (e.g. 1920x1080) crashes the Glide renderer
+        (renderer pool free-list corruption) before the first mission, even when it isn't selected.
+  The option also leaves [hudnumbers] out (tuned for Direct3D's 1080p font).

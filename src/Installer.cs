@@ -172,7 +172,7 @@ class InstallerForm : Form {
             "Doubles that to 20 units, the same as the V-wing. The mission's own ceiling still applies on top, as it " +
             "does for every craft.\r\n\r\nStatus: tested.");
 
-        var g2 = Group(root, "Widescreen");
+        var g2 = Group(root, "Widescreen and renderer");
         var wsRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0) };
         Check(wsRow, "widescreen", "16:9 widescreen (Hor+)",
             "Changes the 3D view from 4:3 to 16:9 by adding width at the sides (Hor+), so nothing is cropped.\r\n\r\n" +
@@ -201,6 +201,20 @@ class InstallerForm : Form {
             "view, so waves still arrive on time. Terrain pieces per frame go up to five times stock (instead of " +
             "widescreen's twice) for the larger area.\r\n\r\n" +
             "Status: tested on Corellia (buildings, TIE Bomber timing, ending cutscene) and other missions.");
+
+        Check(g2, "glide", "Use the game's 3dfx Glide renderer (needs a Glide wrapper, see README)",
+            "The game has a second, Glide (3dfx Voodoo) renderer next to Direct3D. Through a Glide wrapper (dgVoodoo 2 " +
+            "or nGlide) it gives sharper textures, and with dgVoodoo also antialiased edges, at your desktop " +
+            "resolution. The wrapper is not included: see the README for where to get it and how to set it up.\r\n\r\n" +
+            "This option:\r\n- makes the game always pick the Glide device, so no registry editing is needed (with no " +
+            "Glide wrapper the game falls back to Direct3D)\r\n- with widescreen: puts 856 x 480, Glide's own 16:9 mode, " +
+            "in the video menu instead of the 16:9 resolution, and in place of 800 x 600 in the Glide device's mode list. " +
+            "Glide has no larger 16:9 mode, and a larger one in the menu crashes the Glide renderer before the first " +
+            "mission. The wrapper renders the 3D at full resolution; the 2D HUD is drawn at 856 x 480 and scaled up.\r\n" +
+            "- turns off \"Bigger, centred HUD numbers\" (tuned for Direct3D's small font; Glide's font is already big).\r\n\r\n" +
+            "In the game, select 856 x 480 in Options > Video. To go back to Direct3D, install again without this " +
+            "option.\r\n\r\nStatus: tested with dgVoodoo 2.55 and nGlide 2.10 together with every other option (Corellia, " +
+            "Tatooine), at 856 x 480.");
 
         var g4 = Group(root, "Miscellaneous improvements");
         Check(g4, "t16", "T-16 Skyhopper as a selectable craft",
@@ -278,7 +292,7 @@ class InstallerForm : Form {
 
         // info box
         info.Multiline = true; info.ReadOnly = true; info.ScrollBars = ScrollBars.Vertical;
-        info.Size = new Size(640, 150); info.BackColor = SystemColors.Info;
+        info.Size = new Size(640, 110); info.BackColor = SystemColors.Info;
         info.Text = "Point at an option to see what it does.";
         root.Controls.Add(info);
 
@@ -295,6 +309,7 @@ class InstallerForm : Form {
         foreach (var key in new[] { "convergence", "rlflight" })
             ((CheckBox)Opt(key).Box).CheckedChanged += (s, e) => UpdateEnabled();
         ((CheckBox)Opt("widescreen").Box).CheckedChanged += (s, e) => UpdateEnabled();
+        ((CheckBox)Opt("glide").Box).CheckedChanged += (s, e) => UpdateEnabled();
 
         string here = AppDomain.CurrentDomain.BaseDirectory;
         if (File.Exists(Path.Combine(here, ExeName))) folder.Text = here.TrimEnd('\\');
@@ -331,11 +346,26 @@ class InstallerForm : Form {
         Opt("convergence").Box.Enabled = ok && !On("rlflight");
         Opt("aimassist").Box.Enabled = ok && !On("convergence");
         rlButton.Enabled = ok && On("rlflight");
-        res.Enabled = On("widescreen") && ok;
+        // Glide: the menu gets 856x480 instead of the chosen 16:9 size, and the HUD numbers patch is for Direct3D
+        res.Enabled = On("widescreen") && !On("glide") && ok;
+        if (On("glide")) Set("hudnumbers", false);
+        Opt("hudnumbers").Box.Enabled = ok && !On("glide");
         // draw distance replaces three widescreen runs and builds on the rest
         if (!On("widescreen")) Set("drawdist", false);
         Opt("drawdist").Box.Enabled = ok && On("widescreen");
     }
+
+    // Glide option (1.7). Device select 0x46BBB0 matches the registry VDEVICE name unless the override at
+    // 0x5F888C (.data, default -2) is >= -1; -1 = first Glide device (same as the -d -1 switch), and with no
+    // Glide device the loop ends on the last (Direct3D) device.
+    static readonly Patch GlideDevice = new Patch("glide", new[] {
+        new Run(0x1F708C, new byte[] { 0xFE, 0xFF, 0xFF, 0xFF }, new byte[] { 0xFF, 0xFF, 0xFF, 0xFF }) });
+    // Glide device mode list (fn 0x576880): mode 2 800x600 -> 856x480 (imm16 at 0x576B0B / 0x576B1C), so the
+    // menu's 856x480 entry is offered; Glide's resolution table already maps 856x480 to GR_RESOLUTION_856x480.
+    static readonly Patch GlideModes = new Patch("glidemodes", new[] {
+        new Run(0x175F0B, new byte[] { 0x20, 0x03 }, new byte[] { 0x58, 0x03 }),
+        new Run(0x175F1C, new byte[] { 0x58, 0x02 }, new byte[] { 0xE0, 0x01 }) });
+    const int GlideW = 856, GlideH = 480;
 
     // RL flight with any tight-turn button is the same patch: compare with the tested mask (button 9)
     static bool RlIsIn(byte[] exe, out int button) {
@@ -471,6 +501,7 @@ class InstallerForm : Form {
             var old13 = (byte[])r.New.Clone(); old13[10] = 0x10; old13[11] = 0x27;
             Set("nonah", new Patch("nonah", new[] { new Run(r.Offset, r.Old, old13) }).IsIn(cur));
         }
+        Set("glide", !clean && GlideDevice.IsIn(cur));
         if (!clean && On("widescreen")) {
             int w = BitConverter.ToInt32(cur, PatchData.ResolutionOffset), h = BitConverter.ToInt32(cur, PatchData.ResolutionOffset + 4);
             for (int i = 0; i < Resolutions.Length; i++) if (Resolutions[i][0] == w && Resolutions[i][1] == h) res.SelectedIndex = i;
@@ -504,11 +535,21 @@ class InstallerForm : Form {
         if (On("t16")) { img = AddT16(img, keys.Contains("kessel")); applied.Add(Opt("t16").Title); }
         // after the T-16: its section must keep the RVA its runs were built for
         if (keys.Contains("drawdist")) img = AddDrawDist(img);
+        bool glide = On("glide");
         if (keys.Contains("widescreen")) {
-            var r = Resolutions[res.SelectedIndex];
+            var r = glide ? new[] { GlideW, GlideH } : Resolutions[res.SelectedIndex];
             Buffer.BlockCopy(BitConverter.GetBytes(r[0]), 0, img, PatchData.ResolutionOffset, 4);
             Buffer.BlockCopy(BitConverter.GetBytes(r[1]), 0, img, PatchData.ResolutionOffset + 4, 4);
             applied.Add("Video menu: 1280 x 1024 replaced by " + r[0] + " x " + r[1]);
+        }
+        if (glide) {
+            var gp = keys.Contains("widescreen") ? GlideDevice.Runs.Concat(GlideModes.Runs) : GlideDevice.Runs;
+            foreach (var r in gp) {
+                for (int i = 0; i < r.Old.Length; i++)
+                    if (img[r.Offset + i] != r.Old[i]) throw new InvalidOperationException("Unexpected bytes at 0x" + r.Offset.ToString("X") + " for glide");
+                Buffer.BlockCopy(r.New, 0, img, r.Offset, r.New.Length);
+            }
+            applied.Add(Opt("glide").Title.Split('(')[0].Trim() + (keys.Contains("widescreen") ? " (856 x 480 in the Glide mode list)" : ""));
         }
         return img;
     }
@@ -664,7 +705,9 @@ class InstallerForm : Form {
         catch (Exception ex) { MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
         string msg = applied.Count == 0 ? "No options were selected, so the exe is now the original."
                                         : "Installed:\r\n  - " + string.Join("\r\n  - ", applied);
-        if (On("widescreen")) msg += "\r\n\r\nIn the game, open Options > Video and select the widescreen resolution.";
+        if (On("glide")) msg += "\r\n\r\nGlide needs a Glide wrapper in the game folder or in Windows (dgVoodoo 2 or nGlide, see README)." +
+                                (On("widescreen") ? " In the game, open Options > Video and select 856 x 480." : "");
+        else if (On("widescreen")) msg += "\r\n\r\nIn the game, open Options > Video and select the widescreen resolution.";
         msg += "\r\n\r\nYour untouched exe is saved as \"" + BackupName + "\".";
         WriteExe(img, msg, On("convergence"));
     }
