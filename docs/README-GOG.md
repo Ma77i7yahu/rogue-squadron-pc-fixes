@@ -56,7 +56,7 @@ Repeat this after each run of the mod installer (start the game once, quit, unti
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested |
 | Sunset sky and lighting on Defection at Corellia | Off | Tested (full mission and ending cutscene) |
-| Probe droid radio line always plays on Defection at Corellia | On | New in 2.1, not yet played through |
+| Probe droid radio line always plays on Defection at Corellia | On | Tested |
 
 Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). The Glide renderer turns off "Bigger, centred HUD numbers". Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
 

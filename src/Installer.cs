@@ -305,7 +305,7 @@ class InstallerForm : Form {
             "Wedge's \"Imperial probe droids... dead ahead! Our defector must be hotter than we thought.\" is only " +
             "triggered when the wingmen reach the farms. If you get there first and shoot the probe droids, the " +
             "line never plays.\r\n\r\nThe line now also plays when the first probe droid is destroyed, whichever " +
-            "comes first, and still only once.\r\n\r\nStatus: new in 2.1, not yet played through.");
+            "comes first, and still only once.\r\n\r\nStatus: tested.");
 
         // info box
         info.Multiline = true; info.ReadOnly = true; info.ScrollBars = ScrollBars.Vertical;

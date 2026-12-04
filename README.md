@@ -43,7 +43,7 @@ Each zip holds the installer, its README, `PATCHES.txt` and `Switch Corellia sky
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested |
 | Sunset sky and lighting on Defection at Corellia | Off | Tested (full mission and ending cutscene) |
-| Probe droid radio line always plays on Defection at Corellia | On | New in 2.1, not yet played through |
+| Probe droid radio line always plays on Defection at Corellia | On | Tested |
 
 What each one changes, and how, is explained in the README for your version.
 
