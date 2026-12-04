@@ -40,6 +40,7 @@ The installer only accepts the unmodified v1.2 exe (2,492,928 bytes, MD5 `2D5EE8
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested |
 | Sunset sky and lighting on Defection at Corellia | Off | Tested (full mission and ending cutscene) |
+| Probe droid radio line always plays on Defection at Corellia | On | New in 2.1, not yet played through |
 
 Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). The Glide renderer turns off "Bigger, centred HUD numbers". Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
 
@@ -137,6 +138,7 @@ Rogue Squadron has a second renderer next to Direct3D, written for 3dfx Voodoo c
 - **Resolution (with widescreen):** Glide only has fixed resolutions, and its only 16:9 one is 856 x 480. The game also offers just three modes on a Glide device (640 x 480, 800 x 600, 1024 x 768), and a larger resolution anywhere in the video menu crashes the Glide renderer before the first mission. So with this option the menu gets 856 x 480 instead of the 16:9 resolution, and 856 x 480 replaces 800 x 600 in the Glide mode list. The wrapper still renders the 3D at full resolution; the 2D HUD is drawn at 856 x 480 and scaled up. Without widescreen the stock 4:3 modes stay.
 - **HUD numbers:** "Bigger, centred HUD numbers" is turned off. It's tuned for Direct3D's small font; Glide's font is drawn at 856 x 480, so it's already big.
 - **Radar wedge fix:** under Glide the radar's orange objective wedge flashed into a solid cone every few frames. The game builds the wedge in slices and steps the slice angle with a calculation that, at Glide's floating-point precision, sometimes lands just short of the next slice, so one slice is repeated up to 8 times. The step is replaced with an exact one. (Under Direct3D the bug doesn't show, and the fix changes nothing there.)
+- **Trooper colour fix:** under Glide, stormtroopers, rebel pilots and other animated sprites looked dark grey instead of white. Each animation frame keeps its own 16-colour palette, and the game's Glide code reserved and copied 3 bytes per colour while its Glide palette converter writes 4 (red, green, blue, alpha). Every frame swap therefore shifted the palette by 4 entries: the 4 brightest shades were lost and every pixel showed 4 shades darker. The Glide code now uses 4 bytes per colour throughout (6 small changes; Direct3D handles its palettes correctly and doesn't use this code).
 
 To go back to Direct3D, run the installer again without this option.
 
@@ -203,6 +205,11 @@ Defection at Corellia is set at night: a near-black sky, dark fog and ground lit
 Everything apart from the horizon colour and the sky switch (two small exe changes) is in `DATA\OUT\DATA.DAT`: about 67 KB in 323 places. The installer checks that those bytes are the stock game's before writing, and writes the stock bytes back when you untick the option or click **Restore original exe**, so no backup copy of the large file is needed. A 1.9 install of this option (sunset lighting only) is upgraded when you install again.
 
 **Switching between sunset and stock.** `Switch Corellia sky.cmd` flips Corellia between this sunset look and the stock night look without opening the installer. Put it in the game folder next to `RogueSquadronModInstaller.exe` and double-click it. Every other option you have installed is kept; a message says which look is now active, and running it again switches back. (It runs the installer with `/corellia`; `/corellia on` and `/corellia off` set the look instead of flipping it.)
+
+### Probe droid radio line always plays on Defection at Corellia
+Early in Defection at Corellia, Wedge says "Imperial probe droids... dead ahead! Our defector must be hotter than we thought." The mission only plays that line when the wingmen reach the farms: their flight path raises a mission counter there, and the line waits for it. If you fly ahead and shoot the probe droids before the wingmen arrive, the line never plays.
+
+With this option the first probe droid destroyed also raises that counter, so the line plays when the wingmen arrive or when you destroy the first probe droid, whichever comes first. It still plays only once. The code goes in an unused function in the exe (no new section).
 
 ## Not included
 - **Glide wrappers (dgVoodoo 2, nGlide):** third-party. The Glide option needs one, but it isn't included (see the Glide section above).

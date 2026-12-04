@@ -212,6 +212,8 @@ class InstallerForm : Form {
             "Glide has no larger 16:9 mode, and a larger one in the menu crashes the Glide renderer before the first " +
             "mission. The wrapper renders the 3D at full resolution; the 2D HUD is drawn at 856 x 480 and scaled up.\r\n" +
             "- turns off \"Bigger, centred HUD numbers\" (tuned for Direct3D's small font; Glide's font is already big).\r\n" +
+            "- fixes stormtroopers, rebel pilots and other animated sprites looking dark grey instead of white (a " +
+            "palette size bug in the game's Glide code: each frame's palette lost its 4 brightest shades).\r\n" +
             "- fixes the radar's orange objective wedge flickering to a solid cone every few frames (a rounding bug " +
             "in the game that only shows up under Glide).\r\n\r\n" +
             "In the game, select 856 x 480 in Options > Video. To go back to Direct3D, install again without this " +
@@ -299,10 +301,15 @@ class InstallerForm : Form {
             "Imperial Construction Yards and every other mission are unchanged.\r\n\r\n" +
             "To flip between this and the stock night look later, run \"Switch Corellia sky.cmd\" (see README).\r\n\r\n" +
             "Status: tested (full mission and ending cutscene).");
+        Check(g4, "probeline", "Probe droid radio line always plays on Defection at Corellia",
+            "Wedge's \"Imperial probe droids... dead ahead! Our defector must be hotter than we thought.\" is only " +
+            "triggered when the wingmen reach the farms. If you get there first and shoot the probe droids, the " +
+            "line never plays.\r\n\r\nThe line now also plays when the first probe droid is destroyed, whichever " +
+            "comes first, and still only once.\r\n\r\nStatus: new in 2.1, not yet played through.");
 
         // info box
         info.Multiline = true; info.ReadOnly = true; info.ScrollBars = ScrollBars.Vertical;
-        info.Size = new Size(640, 88); info.BackColor = SystemColors.Info;
+        info.Size = new Size(640, 60); info.BackColor = SystemColors.Info;
         info.Text = "Point at an option to see what it does.";
         root.Controls.Add(info);
 
@@ -396,6 +403,26 @@ class InstallerForm : Form {
     // 0x4776F4: a = trunc + 0.5 exactly (flds 0.5 [0x5C04A8]; fiaddl [ebp-0x38]; nop x3).
     static readonly Patch WedgeFix = new Patch("wedgefix", new[] {
         new Run(0x76AF4, Hex("d9054c045c00d865d4d845dc"), Hex("d905a8045c00da45c8909090")) });
+    // Trooper colour fix (2.1, part of the Glide option). Animated palette sprites (stormtroopers, rebel pilots)
+    // keep texture + palette per frame in one buffer; the Glide frame code (size 0x570CE0, swap 0x570D60) sizes
+    // the palette at 3 bytes per colour (0x30 / 0x300) unless flag 0x8000, but the Glide palette converter writes
+    // RGBA (4 bytes) at end - 0x40 / - 0x400, so each frame swap moved real colours 4..15 into slots 0..11 (4
+    // shades darker). Always 0x40 / 0x400. Direct3D sizes its 3-byte palettes consistently.
+    static readonly Patch TrooperFix = new Patch("trooperfix", new[] {
+        new Run(0x17012D, Hex("83e01083c030"), Hex("83e00083c040")),
+        new Run(0x17014B, Hex("25000100000500030000"), Hex("25000000000500040000")),
+        new Run(0x170181, Hex("83e01083c030"), Hex("83e00083c040")),
+        new Run(0x170198, Hex("25000100000500030000"), Hex("25000000000500040000")),
+        new Run(0x1701C6, Hex("83e01083c030"), Hex("83e00083c040")),
+        new Run(0x1701DD, Hex("25000100000500030000"), Hex("25000000000500040000")) });
+    // Probe droid line (2.1). Corellia's init registers Wedge's probe droid line (handler 0x4E06FD, speech 0x275
+    // + 0x234) as a one-shot event on counter[4] >= 1, which only a wingman AI waypoint at the farms raises. The
+    // registration at 0x4E0327 now calls a cave in the unreferenced Speech.c function 0x48B3FD that registers it
+    // as before plus a new one-shot event on counter[0x1D] >= 1 (probe droid kills) doing counter[4] += 1.
+    static readonly Patch ProbeLine = new Patch("probeline", new[] {
+        new Run(0xDF727, Hex("6a016a046a006a0068fd064e00e8edb1f2ff83c414"), Hex("e8d1b0faff90909090909090909090909090909090")),
+        new Run(0x8A7FD, Hex("558bec833d284d70000075198b451425ff00000085c0740f33c98a0d80c0640083f9107402eb258b551481e2ff000000f7da1bd283e208528b4510508a4d0c518b550852e80500000083c4105dc3"),
+                         Hex("6a016a046a006a0068fd064e00e81701f8ff83c4146a016a1d6a006a006828b44800e80201f8ff83c414c36a016a04e82ffff7ff83c408c3cccccccccccccccccccccccccccccccccccccccccccc")) });
 
     // Corellia data (part of the sky option, DATA\OUT\DATA.DAT). 1.9 wrote only the lights block: each level's
     // terrain (level/lv_X) points to one (ambient RGB, object light RGB, sun RGB floats); Corellia's (lv_3) is
@@ -522,6 +549,7 @@ class InstallerForm : Form {
         bool clean = ReferenceEquals(baseExe, cur);
         foreach (var k in new[] { "deadzone", "aimassist", "linear", "smallmoves", "ceiling", "gunsight", "hudnumbers", "bios" })
             Set(k, clean || PatchFor(k).IsIn(cur));
+        Set("probeline", clean || ProbeLine.IsIn(cur));
         // versions 1.0-1.4 had no terrain piece budget run (0x1EC768): those installs still read as widescreen.
         // Draw distance rewrites three widescreen runs, so with it installed widescreen is in too.
         bool dd = !clean && PatchFor("drawdist").IsIn(cur);
@@ -590,7 +618,7 @@ class InstallerForm : Form {
             applied.Add("Video menu: 1280 x 1024 replaced by " + r[0] + " x " + r[1]);
         }
         if (glide) {
-            var gp = (keys.Contains("widescreen") ? GlideDevice.Runs.Concat(GlideModes.Runs) : GlideDevice.Runs).Concat(WedgeFix.Runs);
+            var gp = (keys.Contains("widescreen") ? GlideDevice.Runs.Concat(GlideModes.Runs) : GlideDevice.Runs).Concat(WedgeFix.Runs).Concat(TrooperFix.Runs);
             foreach (var r in gp) {
                 for (int i = 0; i < r.Old.Length; i++)
                     if (img[r.Offset + i] != r.Old[i]) throw new InvalidOperationException("Unexpected bytes at 0x" + r.Offset.ToString("X") + " for glide");
@@ -605,6 +633,14 @@ class InstallerForm : Form {
                 Buffer.BlockCopy(r.New, 0, img, r.Offset, r.New.Length);
             }
             applied.Add(Opt("corsky").Title);
+        }
+        if (On("probeline")) {
+            foreach (var r in ProbeLine.Runs) {
+                for (int i = 0; i < r.Old.Length; i++)
+                    if (img[r.Offset + i] != r.Old[i]) throw new InvalidOperationException("Unexpected bytes at 0x" + r.Offset.ToString("X") + " for probeline");
+                Buffer.BlockCopy(r.New, 0, img, r.Offset, r.New.Length);
+            }
+            applied.Add(Opt("probeline").Title);
         }
         return img;
     }

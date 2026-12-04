@@ -1,6 +1,6 @@
 # Star Wars: Rogue Squadron 3D (PC) – Widescreen and Flight Mods
 
-Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadron 3D**: 16:9 widescreen, a longer draw distance, the game's 3dfx Glide renderer (through a Glide wrapper), stick deadzone and response fixes, aim assist removal or laser auto-convergence, a single orange crosshair, bigger HUD numbers, a one-life hard mode, a sunset sky for Defection at Corellia, a playable T-16 Skyhopper, any craft on the airspeeder missions and on Rescue on Kessel, and more. Each mod can be turned on or off on its own, and the installer keeps a backup so you can change options or undo everything at any time.
+Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadron 3D**: 16:9 widescreen, a longer draw distance, the game's 3dfx Glide renderer (through a Glide wrapper), stick deadzone and response fixes, aim assist removal or laser auto-convergence, a single orange crosshair, bigger HUD numbers, a one-life hard mode, a sunset sky for Defection at Corellia and a fix for its missing probe droid radio line, a playable T-16 Skyhopper, any craft on the airspeeder missions and on Rescue on Kessel, and more. Each mod can be turned on or off on its own, and the installer keeps a backup so you can change options or undo everything at any time.
 
 **This is a patch only.** No game files are included. You need your own copy of the game.
 
@@ -43,6 +43,7 @@ Each zip holds the installer, its README, `PATCHES.txt` and `Switch Corellia sky
 | Bigger, centred HUD numbers | On | Tested at 1920 x 1080 |
 | One life (hard mode) | Off | Tested |
 | Sunset sky and lighting on Defection at Corellia | Off | Tested (full mission and ending cutscene) |
+| Probe droid radio line always plays on Defection at Corellia | On | New in 2.1, not yet played through |
 
 What each one changes, and how, is explained in the README for your version.
 

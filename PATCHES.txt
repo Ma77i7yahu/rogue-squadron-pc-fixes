@@ -1398,6 +1398,37 @@ Every 'old' value below has been checked against the original exe.
         ; fadd [ebp-24]) stored as a float can land just below the slice boundary at Glide's FPU
         ; precision, repeating one slice up to 8x (wedge flashes as a solid cone). New: fld 0.5 [5C04A8];
         ; fiadd dword [ebp-38] (the truncated angle) ; nop x3 -> a = trunc + 0.5 exactly.
+  Trooper colour fix (2.1, always with this option):
+  off 17012D  (VA 00570D2D .text)  83e01083c030 -> 83e00083c040
+  off 17014B  (VA 00570D4B .text)  25000100000500030000 -> 25000000000500040000
+  off 170181  (VA 00570D81 .text)  83e01083c030 -> 83e00083c040
+  off 170198  (VA 00570D98 .text)  25000100000500030000 -> 25000000000500040000
+  off 1701C6  (VA 00570DC6 .text)  83e01083c030 -> 83e00083c040
+  off 1701DD  (VA 00570DDD .text)  25000100000500030000 -> 25000000000500040000
+        ; animated palette sprites (st_run/st_sht troopers, rp_run pilots) keep texture + palette per frame in
+        ; one buffer. Glide frame size fn 0x570CE0 and frame swap 0x570D60 size the palette as
+        ; (flags&0x10)+0x30 / (flags&0x100)+0x300 bytes (3 per colour unless flag 0x8000), but the Glide palette
+        ; converter (0x569D37 / 0x569D66 -> 0x570620) writes RGBA at end - 0x40 / - 0x400, so each swap copied
+        ; real colours 4..15 into Glide slots 0..11 (4 shades darker). New: and eax,0 ; add eax,0x40 / 0x400
+        ; (4 bytes per colour always; the frame allocation uses the size fn). Direct3D (0x572EA0/0x572020)
+        ; sizes its 3-byte palettes consistently.
+[probeline] Probe droid radio line always plays on Defection at Corellia  (2 changes)
+==============================================================================
+  off 0DF727  (VA 004E0327 .text)  21 bytes
+        6a016a046a006a0068fd064e00e8edb1f2ff83c414 -> e8d1b0faff + 16 x 90
+        ; Corellia level init: Register(0x4E06FD, 0, 0, 4, 1) (0x40B526: fn, flag idx, flag value, counter
+        ; idx, threshold; one-shot event, fires when counter[4] >= 1) -> call 0x48B3FD. Handler 0x4E06FD says
+        ; speech 0x275 "Imperial probe droids... dead ahead!" + 0x234 "Our defector must be hotter than we
+        ; thought."; counter 4 (dword array 0x70525C) is only raised by a wingman AI waypoint at the farms.
+  off 08A7FD  (VA 0048B3FD .text)  78 bytes (unreferenced Speech.c function, no callers or pointers)
+     -> 6a016a046a006a0068fd064e00e81701f8ff83c414     ; Register(0x4E06FD, 0, 0, 4, 1) as before
+        6a016a1d6a006a006828b44800e80201f8ff83c414     ; Register(0x48B428, 0, 0, 0x1D, 1)
+        c3
+        6a016a04e82ffff7ff83c408c3                     ; 0x48B428: AddCounter(4, 1) (0x40B360)
+        + 22 x cc
+        ; counter 0x1D counts probe droid kills (>= 6 starts "get back to the city"), so the first kill raises
+        ; counter 4 and the line plays then if the wingmen haven't arrived; either way only once.
+
 [corsky] Sunset sky and lighting on Defection at Corellia  (2 exe changes + DATA.DAT changes)
 ==============================================================================
   off 0CBE4F  (VA 004CD64F .text)  63 bytes

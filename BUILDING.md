@@ -33,3 +33,5 @@ The scripts were written for one machine, so check the paths at the top of each 
 ## Tests
 
 `test/harness.cs` and `test/gogtest.cs` load the installer by reflection and compare its output exes against known-good builds. `test/combotest.cs` builds random option sets with the CD, Steam and GOG installers, checks the three agree apart from each version's known bytes, and checks the installer reads every option back from the exe it built. `test/uia.ps1` holds small helpers for driving the installer's window.
+
+Version 2.1 adds two small patches, both documented in `PATCHES.txt`: the trooper colour fix inside the Glide option (6 constant edits in the Glide animated-sprite frame code; standalone script `src/glide/sprite_palette.py`) and the "probeline" option for Defection at Corellia (a hook in the level init plus a cave in an unused function; standalone script `src/probeline/probe_line.py`, which also documents the mission event system it uses). `test/combotest.cs` covers the new option.
