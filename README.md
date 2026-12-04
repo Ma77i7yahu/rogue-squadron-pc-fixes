@@ -10,11 +10,11 @@ Get the latest version from the [**Releases**](https://github.com/Ma77i7yahu/rog
 
 | Your copy | Download | Instructions |
 |---|---|---|
-| CD, with the official v1.2 update | `RogueSquadronMods-CD-v1.9.zip` | [README-CD](docs/README-CD.md) |
-| Steam | `RogueSquadronMods-Steam-v1.9.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
-| GOG | `RogueSquadronMods-GOG-v1.9.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
+| CD, with the official v1.2 update | `RogueSquadronMods-CD-v2.0.zip` | [README-CD](docs/README-CD.md) |
+| Steam | `RogueSquadronMods-Steam-v2.0.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
+| GOG | `RogueSquadronMods-GOG-v2.0.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
 
-Each zip holds the installer, its README and `PATCHES.txt`. The installer checks your exe's MD5 and won't touch a version it doesn't recognise. `SHA256SUMS.txt` on the release page lets you check your download.
+Each zip holds the installer, its README, `PATCHES.txt` and `Switch Corellia sky.cmd` (flips Defection at Corellia between the sunset option and the stock night look). The installer checks your exe's MD5 and won't touch a version it doesn't recognise. `SHA256SUMS.txt` on the release page lets you check your download.
 
 ## The mods
 

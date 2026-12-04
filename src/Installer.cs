@@ -211,7 +211,9 @@ class InstallerForm : Form {
             "in the video menu instead of the 16:9 resolution, and in place of 800 x 600 in the Glide device's mode list. " +
             "Glide has no larger 16:9 mode, and a larger one in the menu crashes the Glide renderer before the first " +
             "mission. The wrapper renders the 3D at full resolution; the 2D HUD is drawn at 856 x 480 and scaled up.\r\n" +
-            "- turns off \"Bigger, centred HUD numbers\" (tuned for Direct3D's small font; Glide's font is already big).\r\n\r\n" +
+            "- turns off \"Bigger, centred HUD numbers\" (tuned for Direct3D's small font; Glide's font is already big).\r\n" +
+            "- fixes the radar's orange objective wedge flickering to a solid cone every few frames (a rounding bug " +
+            "in the game that only shows up under Glide).\r\n\r\n" +
             "In the game, select 856 x 480 in Options > Video. To go back to Direct3D, install again without this " +
             "option.\r\n\r\nStatus: tested with dgVoodoo 2.55 and nGlide 2.10 together with every other option (Corellia, " +
             "Tatooine), at 856 x 480.");
@@ -290,11 +292,12 @@ class InstallerForm : Form {
             "the craft icon and torpedo count stay. The infinite-lives cheat code still works.\r\n\r\n" +
             "Status: tested.");
         Check(g4, "corsky", "Sunset sky and lighting on Defection at Corellia",
-            "Defection at Corellia gets the sunset sky of Imperial Construction Yards (orange clouds) in place of its " +
-            "own, with that mission's sky and haze colours, so the horizon blends into a warm haze instead of " +
-            "near-black. The ground and buildings, which are lit for night, get Gerrard V's sunset lighting (stored " +
-            "in the game data, DATA\\OUT\\DATA.DAT). Applies to the mission and its cutscenes; every other mission " +
-            "is unchanged.\r\n\r\n" +
+            "Defection at Corellia is set at night with a near-black sky and dark ground. This turns it into a " +
+            "sunset: a copy of Imperial Construction Yards' orange cloud sky fading into a golden-amber horizon " +
+            "and haze, Gerrard V's sunset lighting with warm light on the buildings, deeper teal water and " +
+            "slightly greener grass. The sky, lighting and colours are stored in the game data (DATA\\OUT\\DATA.DAT); " +
+            "Imperial Construction Yards and every other mission are unchanged.\r\n\r\n" +
+            "To flip between this and the stock night look later, run \"Switch Corellia sky.cmd\" (see README).\r\n\r\n" +
             "Status: tested (full mission and ending cutscene).");
 
         // info box
@@ -374,19 +377,33 @@ class InstallerForm : Form {
         new Run(0x175F1C, new byte[] { 0x58, 0x02 }, new byte[] { 0xE0, 0x01 }) });
     const int GlideW = 856, GlideH = 480;
 
-    // Corellia sky (1.8). Sky loader 0x4CD590 loads "level/sky_%c" from the level number [0x704220] after a
-    // remap (9->8, 0x10->0, 0x11->5); the remap at 0x4CD64F is rewritten compactly with level 3 (Corellia) -> 6
-    // (Imperial Construction Yards). Corellia's row of the per-level table (0x5F8EB4, 0x30 each) takes level
-    // 6's +0x14 sky value and +0x18 / +0x1C sky and fog colours (Corellia's near-black fog showed as a black band).
+    // Corellia sky. Sky loader 0x4CD590 loads "level/sky_%c" from the level number [0x704220] after a remap
+    // (9->8, 0x10->0, 0x11->5); the remap at 0x4CD64F is rewritten compactly. 1.8/1.9 sent level 3 (Corellia)
+    // to sky 6 (Imperial Construction Yards); 2.0 keeps level 3 on its own sky_3 record, which the DATA.DAT
+    // part overwrites with a copy of sky 6 (warm horizon strip). Corellia's row of the per-level table
+    // (0x5F8EB4, 0x30 each) takes level 6's +0x14 sky value and a golden-amber +0x18 / +0x1C sky and fog colour.
     static readonly Patch CorSky = new Patch("corsky", new[] {
         new Run(0xCBE4F, Hex("8b4dfc898d50ffffff83bd50ffffff09741483bd50ffffff10741483bd50ffffff117414eb19c745fc08000000eb10c745fc00000000eb07c745fc05000000"),
-                         Hex("8b45fc83f8097502b00883f8107502b00083f8117502b00583f8037502b0068945fc9090909090909090909090909090909090909090909090909090909090")),
-        new Run(0x1F7758, Hex("000040400d0f13ff101010ff"), Hex("0000c03fa89880ffa89880ff")) });
+                         Hex("8b45fc83f8097502b00883f8107502b00083f8117502b00583f8037502b0038945fc9090909090909090909090909090909090909090909090909090909090")),
+        new Run(0x1F7758, Hex("000040400d0f13ff101010ff"), Hex("0000c03fc69c6effc69c6eff")) });
+    // the 1.8 / 1.9 version (sky 6, its grey-beige colours): still reads as this option, so reinstalling upgrades it
+    static readonly Patch CorSky19 = new Patch("corsky19", new[] {
+        new Run(0xCBE4F, CorSky.Runs[0].Old, Hex("8b45fc83f8097502b00883f8107502b00083f8117502b00583f8037502b0068945fc9090909090909090909090909090909090909090909090909090909090")),
+        new Run(0x1F7758, CorSky.Runs[1].Old, Hex("0000c03fa89880ffa89880ff")) });
+    // Radar wedge fix (2.0, part of the Glide option). The wedge builder steps a slice angle with
+    // a += 1 - frac(a + 0.5) stored as a float, which under Glide's FPU precision sometimes lands just below
+    // the slice boundary, so one slice repeats up to 8 times and the wedge flashes as a solid cone. At real VA
+    // 0x4776F4: a = trunc + 0.5 exactly (flds 0.5 [0x5C04A8]; fiaddl [ebp-0x38]; nop x3).
+    static readonly Patch WedgeFix = new Patch("wedgefix", new[] {
+        new Run(0x76AF4, Hex("d9054c045c00d865d4d845dc"), Hex("d905a8045c00da45c8909090")) });
 
-    // Corellia lighting (1.9, part of the sky option). Each level's terrain (DATA.DAT level/lv_X) points to a
-    // lights block: ambient RGB, object light RGB, then the sun (RGB floats). Corellia's (lv_3) is lit for
-    // night (ambient 24, objects 184, sun 32,48,48); it takes Gerrard V's (lv_4) sunset values (ambient 85,
-    // objects 207, sun 169,64,46), keeping its sun direction. Found by its first 28 bytes (unique in DATA.DAT).
+    // Corellia data (part of the sky option, DATA\OUT\DATA.DAT). 1.9 wrote only the lights block: each level's
+    // terrain (level/lv_X) points to one (ambient RGB, object light RGB, sun RGB floats); Corellia's (lv_3) is
+    // lit for night (ambient 24, objects 184, sun 32,48,48) and took Gerrard V's sunset values (ambient 85,
+    // objects 207, sun 169,64,46). LightOld / LightNew are that 1.9 change, found by content (unique), so a 1.9
+    // install is first put back to stock. 2.0's full change is CorData.Blob (runs, stock -> sunset): the lights
+    // block with warm object light 240,215,190, Corellia's terrain texture palettes (lv_3_TEXT: deeper teal
+    // water, greener grass) and sky 6's model and textures copied over sky_3 with a golden-amber horizon strip.
     static readonly byte[] LightOld = Hex("9500000018181800b8b8b80000000042000040420000404200000000");
     static readonly byte[] LightNew = Hex("9500000055555500cfcfcf0000002943000080420000384200000000");
     const string DataRel = @"DATA\OUT\DATA.DAT";
@@ -531,7 +548,7 @@ class InstallerForm : Form {
             Set("nonah", new Patch("nonah", new[] { new Run(r.Offset, r.Old, old13) }).IsIn(cur));
         }
         Set("glide", !clean && GlideDevice.IsIn(cur));
-        Set("corsky", !clean && CorSky.IsIn(cur));
+        Set("corsky", !clean && (CorSky.IsIn(cur) || CorSky19.IsIn(cur)));
         if (!clean && On("widescreen")) {
             int w = BitConverter.ToInt32(cur, PatchData.ResolutionOffset), h = BitConverter.ToInt32(cur, PatchData.ResolutionOffset + 4);
             for (int i = 0; i < Resolutions.Length; i++) if (Resolutions[i][0] == w && Resolutions[i][1] == h) res.SelectedIndex = i;
@@ -573,7 +590,7 @@ class InstallerForm : Form {
             applied.Add("Video menu: 1280 x 1024 replaced by " + r[0] + " x " + r[1]);
         }
         if (glide) {
-            var gp = keys.Contains("widescreen") ? GlideDevice.Runs.Concat(GlideModes.Runs) : GlideDevice.Runs;
+            var gp = (keys.Contains("widescreen") ? GlideDevice.Runs.Concat(GlideModes.Runs) : GlideDevice.Runs).Concat(WedgeFix.Runs);
             foreach (var r in gp) {
                 for (int i = 0; i < r.Old.Length; i++)
                     if (img[r.Offset + i] != r.Old[i]) throw new InvalidOperationException("Unexpected bytes at 0x" + r.Offset.ToString("X") + " for glide");
@@ -716,28 +733,72 @@ class InstallerForm : Form {
         return hit;
     }
 
-    // The lighting part of the Corellia sky option lives in DATA\OUT\DATA.DAT: writes Gerrard V's values
-    // when wanted, otherwise puts Corellia's own back (both are known, so no backup file is needed).
-    // Problems here never stop the exe install: Corellia then simply keeps its darker lighting.
-    static string ApplyLight(string dir, bool want) {
+    static List<Run> corRuns;
+    static List<Run> CorRuns() {
+        if (corRuns != null) return corRuns;
+        var list = new List<Run>();
+        using (var z = new System.IO.Compression.GZipStream(new MemoryStream(Convert.FromBase64String(CorData.Blob)), System.IO.Compression.CompressionMode.Decompress))
+        using (var r = new BinaryReader(z)) {
+            while (true) {
+                byte[] h = r.ReadBytes(8);
+                if (h.Length < 8) break;
+                int off = BitConverter.ToInt32(h, 0), n = BitConverter.ToInt32(h, 4);
+                list.Add(new Run(off, r.ReadBytes(n), r.ReadBytes(n)));
+            }
+        }
+        return corRuns = list;
+    }
+    static bool RunsAre(byte[] d, List<Run> runs, bool nw) {
+        foreach (var r in runs) {
+            byte[] b = nw ? r.New : r.Old;
+            if (r.Offset + b.Length > d.Length) return false;
+            for (int i = 0; i < b.Length; i++) if (d[r.Offset + i] != b[i]) return false;
+        }
+        return true;
+    }
+
+    // The data part of the Corellia sky option: writes the sunset changes when wanted, otherwise puts the stock
+    // bytes back (both are known, so no backup file is needed). Every run is checked first, so the file is
+    // either fully changed or left alone. Problems here never stop the exe install.
+    static string ApplyCorData(string dir, bool want) {
         string p = Path.Combine(dir, DataRel);
         try {
             if (!File.Exists(p))
-                return want ? "\"" + DataRel + "\" wasn't found, so Corellia's ground and buildings keep their darker lighting (the sunset sky is installed)." : "";
+                return want ? "\"" + DataRel + "\" wasn't found, so Corellia keeps its night sky colours and lighting." : "";
             byte[] d = File.ReadAllBytes(p);
-            int at = Find(d, want ? LightOld : LightNew), done = Find(d, want ? LightNew : LightOld);
-            if (at < 0) {
-                if (done >= 0 || !want) return "";
-                return "Corellia's lighting wasn't found in \"" + DataRel + "\" (different game data?), so its ground and buildings keep their darker lighting (the sunset sky is installed).";
+            var writes = new List<KeyValuePair<int, byte[]>>();
+            int l19 = Find(d, LightNew);
+            if (l19 >= 0) {   // 1.9 install: back to stock lighting first
+                Buffer.BlockCopy(LightOld, 0, d, l19, LightOld.Length);
+                writes.Add(new KeyValuePair<int, byte[]>(l19, LightOld));
             }
-            byte[] put = want ? LightNew : LightOld;
-            using (var f = new FileStream(p, FileMode.Open, FileAccess.Write)) { f.Position = at; f.Write(put, 0, put.Length); }
-            return want ? "Corellia's sunset lighting was written to \"" + DataRel + "\" (unticking the option puts the original values back)."
-                        : "Corellia's original lighting was put back in \"" + DataRel + "\".";
+            var runs = CorRuns();
+            bool isNew = RunsAre(d, runs, true), isOld = RunsAre(d, runs, false);
+            string msg;
+            if (want ? isNew : isOld) msg = "";
+            else if (want ? isOld : isNew) {
+                foreach (var r in runs) writes.Add(new KeyValuePair<int, byte[]>(r.Offset, want ? r.New : r.Old));
+                msg = want ? "Corellia's sunset sky, lighting and colours were written to \"" + DataRel + "\" (unticking the option puts the original data back)."
+                           : "Corellia's original sky, lighting and colours were put back in \"" + DataRel + "\".";
+            } else {
+                msg = want ? "Corellia's data in \"" + DataRel + "\" isn't the stock game's (different or modified game data?), so it was left alone: Corellia keeps its night look."
+                           : "Corellia's data in \"" + DataRel + "\" isn't the version this installer writes, so it was left alone.";
+                if (writes.Count == 0) return msg;
+            }
+            if (writes.Count > 0)
+                using (var f = new FileStream(p, FileMode.Open, FileAccess.Write))
+                    foreach (var w in writes) { f.Position = w.Key; f.Write(w.Value, 0, w.Value.Length); }
+            return msg;
         } catch (Exception ex) {
-            return want ? "Corellia's lighting couldn't be changed (" + ex.Message + "), so its ground and buildings keep their darker lighting."
-                        : "Corellia's original lighting couldn't be put back in \"" + DataRel + "\" (" + ex.Message + ").";
+            return want ? "Corellia's data couldn't be changed (" + ex.Message + "), so it keeps its night look."
+                        : "Corellia's original data couldn't be put back in \"" + DataRel + "\" (" + ex.Message + ").";
         }
+    }
+
+    // command-line mode (Switch Corellia sky.cmd) has no visible window to own the message boxes
+    bool cli;
+    DialogResult Msg(string text, string title, MessageBoxButtons b, MessageBoxIcon i) {
+        return cli ? MessageBox.Show(text, title, b, i) : MessageBox.Show(this, text, title, b, i);
     }
 
     void WriteExe(byte[] img, string done, bool menu, bool light) {
@@ -759,20 +820,44 @@ class InstallerForm : Form {
             File.Delete(exe + ".tmp");
         } catch (IOException ex) {
             try { File.Delete(exe + ".tmp"); } catch { }
-            MessageBox.Show(this, "Couldn't write the exe. Close Rogue Squadron if it's running and try again.\r\n\r\n" + ex.Message,
+            Msg("Couldn't write the exe. Close Rogue Squadron if it's running and try again.\r\n\r\n" + ex.Message,
                 Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         } catch (UnauthorizedAccessException ex) {
-            MessageBox.Show(this, "Windows denied access to the game folder. Right-click the installer and choose \"Run as administrator\".\r\n\r\n" + ex.Message,
+            Msg("Windows denied access to the game folder. Right-click the installer and choose \"Run as administrator\".\r\n\r\n" + ex.Message,
                 Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
         string m = ApplyMenu(dir, menu);
         if (m.Length > 0) done += "\r\n\r\n" + m;
-        m = ApplyLight(dir, light);
+        m = ApplyCorData(dir, light);
         if (m.Length > 0) done += "\r\n\r\n" + m;
-        MessageBox.Show(this, done, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
-        LoadFolder();
+        Msg(done, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (!cli) LoadFolder();
+    }
+
+    // Switch Corellia sky.cmd: "/corellia" flips the sky option (sunset <-> stock) and keeps every other
+    // installed option; "/corellia on" / "/corellia off" set it.
+    void CliCorellia(string mode) {
+        cli = true;
+        if (baseExe == null) {
+            Msg(status.Text.Length > 0 ? status.Text : "Rogue Squadron wasn't found. Put this installer and the .cmd in the game folder.",
+                Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+        string dir = folder.Text.Trim().Trim('"');
+        bool clean = Md5(File.ReadAllBytes(Path.Combine(dir, ExeName))) == Md5(baseExe);
+        bool want = mode == "on" ? true : mode == "off" ? false : !On("corsky");
+        if (clean) foreach (var o in options) Set(o.Key, false);   // an unmodded exe gets only this option
+        Set("corsky", want);
+        UpdateEnabled();
+        var applied = new List<string>();
+        byte[] img;
+        try { img = Build(applied); }
+        catch (Exception ex) { Msg(ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+        string msg = want ? "Defection at Corellia now uses the SUNSET sky and lighting." : "Defection at Corellia is back to the STOCK night sky and lighting.";
+        msg += "\r\n\r\nYour other installed options were kept. Run \"Switch Corellia sky.cmd\" again to switch back.";
+        WriteExe(img, msg, On("convergence"), want);
     }
 
     void DoInstall() {
@@ -780,7 +865,7 @@ class InstallerForm : Form {
         var applied = new List<string>();
         byte[] img;
         try { img = Build(applied); }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+        catch (Exception ex) { Msg(ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
         string msg = applied.Count == 0 ? "No options were selected, so the exe is now the original."
                                         : "Installed:\r\n  - " + string.Join("\r\n  - ", applied);
         if (On("glide")) msg += "\r\n\r\nGlide needs a Glide wrapper in the game folder or in Windows (dgVoodoo 2 or nGlide, see README)." +
@@ -792,14 +877,18 @@ class InstallerForm : Form {
 
     void DoRestore() {
         if (baseExe == null) return;
-        if (MessageBox.Show(this, "Put the original, unmodified exe back?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (Msg("Put the original, unmodified exe back?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
         WriteExe(baseExe, "The original exe has been restored. Every mod is removed.", false, false);
     }
 
     [STAThread]
-    static void Main() {
+    static void Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if (args.Length > 0 && args[0].Equals("/corellia", StringComparison.OrdinalIgnoreCase)) {
+            using (var f = new InstallerForm()) f.CliCorellia(args.Length > 1 ? args[1].ToLowerInvariant() : "toggle");
+            return;
+        }
         Application.Run(new InstallerForm());
     }
 }
