@@ -103,11 +103,54 @@ class InstallerForm : Form {
         };
         fl.Controls.Add(browse);
         root.Controls.Add(fl);
-        status.AutoSize = true; status.MaximumSize = new Size(640, 0); status.Margin = new Padding(0, 4, 0, 6);
+        status.AutoSize = true; status.MaximumSize = new Size(1290, 0); status.Margin = new Padding(0, 4, 0, 6);
         root.Controls.Add(status);
 
-        // option groups
-        var g1 = Group(root, "Flight and controls");
+        // option groups, in two columns
+        var cols = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0) };
+        var left = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, 0, 8, 0) };
+        var right = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0) };
+        cols.Controls.Add(left); cols.Controls.Add(right); root.Controls.Add(cols);
+
+        var g0 = Group(left, "Complete package (new in 3.0)");
+        Check(g0, "full", "Install the complete package (needs RogueSquadronPackage.pak)",
+            "Everything made for the game since version 2.1, in one go:\r\n" +
+            "- every mission has its own new sky, lighting, haze and far landscape, and sun shadows\r\n" +
+            "- redrawn cockpits for every craft, with a live bomb camera in the Y-wing\r\n" +
+            "- mission fixes: cutscenes, floating or passable objects, building sides, flickering and more\r\n" +
+            "- collision fix: craft no longer crash into things they should miss, mainly in cockpit view\r\n\r\n" +
+            "Made and tested with the Glide renderer (tick it on the right; it needs dgVoodoo 2), which is the recommended way to play it. It builds on the flight, widescreen and craft options, so those are included and shown greyed out. The rest stay " +
+            "your choice.\r\n\r\nYour game data file is rebuilt from your own copy, which is kept as \"DATA.original.DAT\". Needs about " +
+            "700 MB of free space and takes a minute or two. Unticking this later puts everything back.");
+        Check(g0, "hd", "HD textures (needs the separate RogueSquadronHDTextures.pak)",
+            "The game's own textures for the ground, craft and buildings, sharpened with AI to four times the detail.\r\n\r\n" +
+            "This is a separate, optional download. Without it the package uses these textures at their original sharpness; the new skies " +
+            "and cockpits look the same either way. The game data file becomes about 440 MB instead of 210 MB.");
+        Check(g0, "xwacockpit", "X-Wing Alliance style flight in cockpit view",
+            "In cockpit view the craft handle like in X-Wing Alliance: turning and climbing follow the stick directly, the craft rolls " +
+            "freely and doesn't level itself (the V-wing and airspeeder fly as in the outside views). The outside views keep their own flight model.\r\n\r\nUntick it to have the same flight in every view.");
+        Check(g0, "steering", "Updated steering",
+            "Sharper, evenly rising steering with each craft's own turn rate, smooth turns while climbing or diving, and a V-wing that " +
+            "keeps turning in steep climbs.\r\n\r\nUntick it for the steering of version 2.1.");
+        Check(g0, "scopes", "Front and rear radar scopes",
+            "Two round scopes at the top of the screen, like in X-Wing and TIE Fighter: the left one shows what's in front of you, the right " +
+            "one what's behind.");
+        Check(g0, "targeting", "Targeting keys (T, Y, R, E)",
+            "Pick a target from the keyboard: T next, Y previous, R nearest, E the next enemy that is attacking you. The target gets " +
+            "corner brackets with its distance, an arrow when it's off screen, and a ringed dot on the scopes.\r\n\r\n" +
+            "It only marks the target. It doesn't aim for you.");
+        Check(g0, "sunshadow", "Sun shadows",
+            "Buildings and other objects cast shadows on the ground, in the direction of each mission's sun.");
+        Check(g0, "tiepilots", "Tougher TIE pilots",
+            "TIEs fire when you're in front of them and in range, keep up their speed, turn aside before ramming you, and take a little more " +
+            "damage (a TIE Fighter two laser hits).\r\n\r\nUntick it for the original TIEs.");
+
+        var g1 = Group(left, "Flight and controls");
+        Check(g1, "joystick", "Joystick fix for Windows 10 and 11",
+            "On newer Windows versions the game can fail to find the joystick: nothing responds, or every button is called \"BUTTON 1\". " +
+            "The game asks for a very old joystick interface that no longer lists any devices.\r\n\r\n" +
+            "This makes it always use the newer one, so no compatibility settings are needed. Assign your buttons again in the game if " +
+            "they were saved while it was broken.\r\n\r\nStatus: tested.");
         Check(g1, "deadzone", "Remove per-craft stick deadzones",
             "Every craft subtracted its own 10-25% deadzone from the stick on top of the 5% DirectInput one, so " +
             "about 15% of travel around centre did nothing and full stick only gave ~90% input.\r\n\r\n" +
@@ -172,7 +215,7 @@ class InstallerForm : Form {
             "Doubles that to 20 units, the same as the V-wing. The mission's own ceiling still applies on top, as it " +
             "does for every craft.\r\n\r\nStatus: tested.");
 
-        var g2 = Group(root, "Widescreen and renderer");
+        var g2 = Group(right, "Widescreen and renderer");
         var wsRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0) };
         Check(wsRow, "widescreen", "16:9 widescreen (Hor+)",
             "Changes the 3D view from 4:3 to 16:9 by adding width at the sides (Hor+), so nothing is cropped.\r\n\r\n" +
@@ -220,7 +263,7 @@ class InstallerForm : Form {
             "option.\r\n\r\nStatus: tested with dgVoodoo 2.55 and nGlide 2.10 together with every other option (Corellia, " +
             "Tatooine), at 856 x 480.");
 
-        var g4 = Group(root, "Miscellaneous improvements");
+        var g4 = Group(right, "Miscellaneous improvements");
         Check(g4, "t16", "T-16 Skyhopper as a selectable craft",
             "The T-16 from Beggar's Canyon becomes selectable on every mission that allows the X-wing (and on the " +
             "airspeeder missions with the option below). It gets its own bay in the hangar, between the V-wing and the Y-wing, with its " +
@@ -309,21 +352,21 @@ class InstallerForm : Form {
 
         // info box
         info.Multiline = true; info.ReadOnly = true; info.ScrollBars = ScrollBars.Vertical;
-        info.Size = new Size(640, 60); info.BackColor = SystemColors.Info;
+        info.Size = new Size(1300, 118); info.BackColor = SystemColors.Info;
         info.Text = "Point at an option to see what it does.";
         root.Controls.Add(info);
 
         var bl = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, 8, 0, 0) };
         install.Text = "Install selected"; install.AutoSize = true;
         install.Click += (s, e) => DoInstall();
-        restore.Text = "Restore original exe"; restore.AutoSize = true;
+        restore.Text = "Restore original game"; restore.AutoSize = true;
         restore.Click += (s, e) => DoRestore();
         var close = new Button { Text = "Close", AutoSize = true };
         close.Click += (s, e) => Close();
         bl.Controls.AddRange(new Control[] { install, restore, close });
         root.Controls.Add(bl);
 
-        foreach (var key in new[] { "convergence", "rlflight" })
+        foreach (var key in new[] { "convergence", "rlflight", "full" })
             ((CheckBox)Opt(key).Box).CheckedChanged += (s, e) => UpdateEnabled();
         ((CheckBox)Opt("widescreen").Box).CheckedChanged += (s, e) => UpdateEnabled();
         ((CheckBox)Opt("glide").Box).CheckedChanged += (s, e) => UpdateEnabled();
@@ -357,19 +400,40 @@ class InstallerForm : Form {
     }
     void UpdateEnabled() {
         bool ok = baseExe != null;
+        bool full = On("full"), canFull = ok && PakFile(Package.MainPak) != null;
+        if (full && !canFull) { Set("full", false); full = false; }
+        Opt("full").Box.Enabled = canFull;
+        if (On("hd") && (!full || PakFile(Package.HdPak) == null)) Set("hd", false);
+        Opt("hd").Box.Enabled = full && PakFile(Package.HdPak) != null;
+        foreach (var k in PackageOnly) { if (!full) Set(k, false); Opt(k).Box.Enabled = full; }
+        foreach (var k in PackageHas) { if (full) Set(k, true); Opt(k).Box.Enabled = ok && !full; }
         // RL flight lives in the convergence section; convergence drives the aim-assist finder
         if (On("rlflight")) Set("convergence", true);
         if (On("convergence")) Set("aimassist", false);
-        Opt("convergence").Box.Enabled = ok && !On("rlflight");
+        Opt("convergence").Box.Enabled = ok && !On("rlflight") && !full;
         Opt("aimassist").Box.Enabled = ok && !On("convergence");
         rlButton.Enabled = ok && On("rlflight");
         // Glide: the menu gets 856x480 instead of the chosen 16:9 size, and the HUD numbers patch is for Direct3D
         res.Enabled = On("widescreen") && !On("glide") && ok;
         if (On("glide")) Set("hudnumbers", false);
-        Opt("hudnumbers").Box.Enabled = ok && !On("glide");
+        if (full && !fullWas && !loading) foreach (var k in PackageOnly.Concat(new[] { "repair", "nonah", "failselect", "ceiling", "falconaim" })) Set(k, true);
+        fullWas = full;
+        if (full && !On("glide")) Set("hudnumbers", true);
+        Opt("hudnumbers").Box.Enabled = ok && !On("glide") && !full;
         // draw distance replaces three widescreen runs and builds on the rest
         if (!On("widescreen")) Set("drawdist", false);
-        Opt("drawdist").Box.Enabled = ok && On("widescreen");
+        Opt("drawdist").Box.Enabled = ok && On("widescreen") && !full;
+    }
+    // options that only exist in the package, and options the package always contains
+    static readonly string[] PackageOnly = { "xwacockpit", "steering", "scopes", "targeting", "sunshadow", "tiepilots" };
+    static readonly string[] PackageHas = { "joystick", "deadzone", "convergence", "rlflight", "lasers", "linear", "smallmoves", "widescreen", "drawdist",
+        "t16", "anycraft", "kessel", "bios", "gunsight", "corsky", "probeline" };
+    bool fullWas;
+    // the .pak files are looked for next to the installer, then in the game folder
+    string PakFile(string name) {
+        foreach (var d in new[] { AppDomain.CurrentDomain.BaseDirectory, folder.Text.Trim().Trim('"') })
+            try { if (d.Length > 0 && File.Exists(Path.Combine(d, name))) return Path.Combine(d, name); } catch (ArgumentException) { }
+        return null;
     }
 
     // Glide option (1.7). Device select 0x46BBB0 matches the registry VDEVICE name unless the override at
@@ -397,6 +461,9 @@ class InstallerForm : Form {
     static readonly Patch CorSky19 = new Patch("corsky19", new[] {
         new Run(0xCBE4F, CorSky.Runs[0].Old, Hex("8b45fc83f8097502b00883f8107502b00083f8117502b00583f8037502b0068945fc9090909090909090909090909090909090909090909090909090909090")),
         new Run(0x1F7758, CorSky.Runs[1].Old, Hex("0000c03fa89880ffa89880ff")) });
+    // Joystick fix (3.0). The input setup 0x586050 asks DirectInput 3 when Windows reports NT and 5 on Windows 9x; Windows 10 / 11
+    // list no joystick to DirectInput 3, and the game then reads leftover memory (every button = "BUTTON 1"). Always 5.
+    static readonly Patch JoyFix = new Patch("joystick", new[] { new Run(0x185462, new byte[] { 0x25 }, new byte[] { 0xB8 }) });
     // Radar wedge fix (2.0, part of the Glide option). The wedge builder steps a slice angle with
     // a += 1 - frac(a + 0.5) stored as a float, which under Glide's FPU precision sometimes lands just below
     // the slice boundary, so one slice repeats up to 8 times and the wedge flashes as a solid cone. At real VA
@@ -547,6 +614,24 @@ class InstallerForm : Form {
 
         // reflect what is installed now (defaults for a clean exe)
         bool clean = ReferenceEquals(baseExe, cur);
+        loading = true;
+        var pk = clean ? null : Package.Detect(cur);
+        fullWas = pk != null;
+        Set("full", pk != null); Set("joystick", clean || JoyFix.IsIn(cur));
+        foreach (var k in PackageOnly) Set(k, pk != null && pk[k]);
+        if (pk != null) {
+            foreach (var k in PackageHas) Set(k, true);
+            foreach (var k in new[] { "falconaim", "repair", "nonah", "failselect", "onelife", "ceiling" }) Set(k, pk[k]);
+            Set("aimassist", false); Set("glide", GlideDevice.IsIn(cur)); Set("hudnumbers", !On("glide"));
+            uint bm = BitConverter.ToUInt32(cur, PatchData.RlButtonOffset);
+            for (int i = 0; i < 16; i++) if (bm == 1u << i) rlButton.SelectedIndex = i;
+            if (!On("glide")) SelectRes(cur);
+            try { Set("hd", new FileInfo(Path.Combine(dir, DataRel)).Length > 300000000); } catch (IOException) { Set("hd", false); }
+            if (PakFile(Package.MainPak) == null) status.Text += " To change anything, put \"" + Package.MainPak + "\" next to this installer first.";
+            loading = false; UpdateEnabled();
+            return;
+        }
+        Set("hd", false);
         foreach (var k in new[] { "deadzone", "aimassist", "linear", "smallmoves", "ceiling", "gunsight", "hudnumbers", "bios" })
             Set(k, clean || PatchFor(k).IsIn(cur));
         Set("probeline", clean || ProbeLine.IsIn(cur));
@@ -577,14 +662,26 @@ class InstallerForm : Form {
         }
         Set("glide", !clean && GlideDevice.IsIn(cur));
         Set("corsky", !clean && (CorSky.IsIn(cur) || CorSky19.IsIn(cur)));
-        if (!clean && On("widescreen")) {
-            int w = BitConverter.ToInt32(cur, PatchData.ResolutionOffset), h = BitConverter.ToInt32(cur, PatchData.ResolutionOffset + 4);
-            for (int i = 0; i < Resolutions.Length; i++) if (Resolutions[i][0] == w && Resolutions[i][1] == h) res.SelectedIndex = i;
-        }
+        if (!clean && On("widescreen")) SelectRes(cur);
+        loading = false;
         UpdateEnabled();
+    }
+    bool loading;
+    void SelectRes(byte[] cur) {
+        int w = BitConverter.ToInt32(cur, PatchData.ResolutionOffset), h = BitConverter.ToInt32(cur, PatchData.ResolutionOffset + 4);
+        for (int i = 0; i < Resolutions.Length; i++) if (Resolutions[i][0] == w && Resolutions[i][1] == h) res.SelectedIndex = i;
     }
 
     byte[] Build(List<string> applied) {
+        if (On("full")) {
+            var rs = Resolutions[res.SelectedIndex];
+            var pkg = Package.BuildExe(baseExe, k => k == "bios" || k == "probeline" || On(k), On("glide"), rlButton.SelectedIndex + 1, rs[0], rs[1]);
+            applied.Add("The complete package" + (On("hd") ? " with HD textures" : ""));
+            foreach (var k in PackageOnly.Concat(new[] { "falconaim", "ceiling", "nonah", "failselect", "repair", "onelife" })) if (On(k)) applied.Add(Opt(k).Title);
+            applied.Add("Tight turn on joystick button " + (rlButton.SelectedIndex + 1));
+            applied.Add(On("glide") ? "Glide renderer (856 x 480 in the video menu)" : "Video menu: 1280 x 1024 replaced by " + rs[0] + " x " + rs[1]);
+            return pkg;
+        }
         var keys = new List<string>();
         // convergence before rlflight: RL flight's code goes into the section convergence adds
         // drawdist right after widescreen: its old bytes are widescreen's output
@@ -607,6 +704,7 @@ class InstallerForm : Form {
         }
         if (keys.Contains("rlflight"))
             Buffer.BlockCopy(BitConverter.GetBytes(1 << rlButton.SelectedIndex), 0, img, PatchData.RlButtonOffset, 4);
+        if (On("joystick")) { foreach (var r in JoyFix.Runs) { if (img[r.Offset] != r.Old[0]) throw new InvalidOperationException("Unexpected bytes for the joystick fix"); img[r.Offset] = r.New[0]; } applied.Add(Opt("joystick").Title); }
         if (On("t16")) { img = AddT16(img, keys.Contains("kessel")); applied.Add(Opt("t16").Title); }
         // after the T-16: its section must keep the RVA its runs were built for
         if (keys.Contains("drawdist")) img = AddDrawDist(img);
@@ -833,13 +931,114 @@ class InstallerForm : Form {
 
     // command-line mode (Switch Corellia sky.cmd) has no visible window to own the message boxes
     bool cli;
+    public static Action<string> Quiet;   // tests: collects the messages instead of showing them
     DialogResult Msg(string text, string title, MessageBoxButtons b, MessageBoxIcon i) {
+        if (Quiet != null) { Quiet(text); return b == MessageBoxButtons.YesNo ? DialogResult.Yes : DialogResult.OK; }
         return cli ? MessageBox.Show(text, title, b, i) : MessageBox.Show(this, text, title, b, i);
     }
 
-    void WriteExe(byte[] img, string done, bool menu, bool light) {
+    const string DataBackup = "DATA.original.DAT";
+    const long StockLen = 31670192;
+
+    // Finds the player's untouched game data (the backup, or the current file after undoing a 1.9 - 2.1 Corellia sky) and makes sure
+    // it is saved as DATA.original.DAT. Returns null with a reason if there is none.
+    string StockData(string dir, string wantMd5, out string why) {
+        string p = Path.Combine(dir, DataRel), b = Path.Combine(Path.GetDirectoryName(p), DataBackup);
+        why = null;
+        if (File.Exists(b)) { if (Package.FileMd5(b) == wantMd5) return b; why = "\"" + DataBackup + "\" isn't the original game data."; }
+        if (!File.Exists(p)) { why = "\"" + DataRel + "\" wasn't found. The package needs a full installation of the game (all data copied to the hard disk)."; return null; }
+        if (new FileInfo(p).Length != StockLen) { why = why ?? "\"" + DataRel + "\" isn't the original v1.2 game data, and there's no \"" + DataBackup + "\" to go back to."; return null; }
+        byte[] d = File.ReadAllBytes(p);
+        int l19 = Find(d, LightNew);
+        if (l19 >= 0) Buffer.BlockCopy(LightOld, 0, d, l19, LightOld.Length);
+        if (RunsAre(d, CorRuns(), true)) foreach (var r in CorRuns()) Buffer.BlockCopy(r.Old, 0, d, r.Offset, r.Old.Length);
+        if (Md5(d) != wantMd5) { why = "\"" + DataRel + "\" is different from the v1.2 game data this package was made for (MD5 " + Md5(d).ToUpper() + ")."; return null; }
+        if (File.Exists(b)) File.Move(b, NewName(b));
+        File.WriteAllBytes(b, d);
+        why = null;
+        return b;
+    }
+    static string NewName(string p) { for (int i = 1; ; i++) { string n = p + ".old" + i; if (!File.Exists(n)) return n; } }
+
+    // Prepares the wanted game data as DATA.DAT.new. Returns "" when nothing has to change; null + why when it can't be done.
+    string PrepareData(string dir, bool full, bool hd, Action<string, double> report, out string why) {
+        string p = Path.Combine(dir, DataRel), n = p + ".new", t = p + ".tmp", b = Path.Combine(Path.GetDirectoryName(p), DataBackup);
+        why = null;
+        foreach (var x in new[] { n, t }) if (File.Exists(x)) File.Delete(x);
+        if (!full) {
+            if (!File.Exists(b) || !File.Exists(p) || new FileInfo(p).Length <= StockLen) return "";   // the package isn't there
+            report("Putting the original game data back", 0);
+            File.Copy(b, n); return n;
+        }
+        var m = new Package.Pak(PakFile(Package.MainPak)); var h = hd ? new Package.Pak(PakFile(Package.HdPak)) : null;
+        if (h != null && h.SrcMd5 != m.DstMd5) { why = "The HD textures file belongs to another version of the package."; return null; }
+        var want = h ?? m;
+        report("Checking the game data", 0);
+        if (File.Exists(p) && new FileInfo(p).Length == want.DstLen && Package.FileMd5(p) == want.DstMd5) return "";
+        string src = StockData(dir, m.SrcMd5, out why);
+        if (src == null) return null;
+        long need = m.DstLen + (h != null ? h.DstLen : 0) + 50000000;
+        var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(p)));
+        if (drive.AvailableFreeSpace < need) { why = "Drive " + drive.Name + " needs " + need / 1000000 + " MB of free space (it has " + drive.AvailableFreeSpace / 1000000 + " MB)."; return null; }
+        if (h == null) { Package.Apply(m, src, n, x => report("Building the game data", x)); return n; }
+        try {
+            Package.Apply(m, src, t, x => report("Building the game data (1 of 2)", x));
+            Package.Apply(h, t, n, x => report("Adding the HD textures (2 of 2)", x));
+        } finally { File.Delete(t); }
+        return n;
+    }
+
+    // Runs the long part on its own thread behind a small progress window.
+    void Work(Action<Action<string, double>> job) {
+        if (cli) { job((a, b) => { }); return; }
+        Exception err = null; bool done = false;
+        using (var f = new Form { Text = Text, FormBorderStyle = FormBorderStyle.FixedDialog, ControlBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 84), Font = Font, ShowInTaskbar = false }) {
+            var l = new Label { Location = new Point(14, 14), Size = new Size(392, 20), Text = "Working..." };
+            var bar = new ProgressBar { Location = new Point(14, 42), Size = new Size(392, 22), Maximum = 1000 };
+            f.Controls.Add(l); f.Controls.Add(bar);
+            f.FormClosing += (s, e) => { if (!done) e.Cancel = true; };
+            f.Shown += (s, e) => new System.Threading.Thread(() => {
+                try { job((a, x) => f.BeginInvoke((Action)(() => { l.Text = a + "..."; bar.Value = Math.Max(0, Math.Min(1000, (int)(x * 1000))); }))); }
+                catch (Exception ex) { err = ex; }
+                f.BeginInvoke((Action)(() => { done = true; f.Close(); }));
+            }) { IsBackground = true }.Start();
+            f.ShowDialog(this);
+        }
+        if (err != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(err).Throw();
+    }
+
+    // dgVoodoo gives the Glide renderer 1998-sized texture memory by default; the package's skies and textures need more.
+    string FixVoodoo(string dir) {
+        string c = Path.Combine(dir, "dgVoodoo.conf");
+        try {
+            if (!File.Exists(c)) return "";
+            var enc = System.Text.Encoding.GetEncoding(28591); string t = File.ReadAllText(c, enc), o = t;
+            foreach (var kv in new[] { new[] { "NumberOfTMUs", "2" }, new[] { "MemorySizeOfTMU", "65536" } })
+                t = System.Text.RegularExpressions.Regex.Replace(t, "(?m)^(\\s*" + kv[0] + "\\s*=[ \\t]*)([^\\r\\n;]*)", x => { int v; return int.TryParse(x.Groups[2].Value.Trim(), out v) && v >= int.Parse(kv[1]) ? x.Value : x.Groups[1].Value + kv[1]; });
+            if (t == o) return "";
+            if (!File.Exists(c + ".original")) File.Copy(c, c + ".original");
+            File.WriteAllText(c, t, enc);
+            return "dgVoodoo.conf: the Glide texture memory was set to 2 x 64 MB, which the package needs (your file is saved as \"dgVoodoo.conf.original\").";
+        } catch (Exception ex) { return "dgVoodoo.conf couldn't be changed (" + ex.Message + "). Set NumberOfTMUs to 2 and MemorySizeOfTMU to 65536 in it."; }
+    }
+
+    void WriteExe(byte[] img, string done, bool menu, bool light) { WriteExe(img, done, menu, light, false, false); }
+    void WriteExe(byte[] img, string done, bool menu, bool light, bool full, bool hd) {
         string dir = folder.Text.Trim().Trim('"');
-        string exe = Path.Combine(dir, ExeName), bak = Path.Combine(dir, BackupName);
+        string exe = Path.Combine(dir, ExeName), bak = Path.Combine(dir, BackupName), data = Path.Combine(dir, DataRel);
+        string ready = null, why = null; byte[] before = null;
+        try {
+            before = File.ReadAllBytes(exe);
+            using (new FileStream(exe, FileMode.Open, FileAccess.ReadWrite, FileShare.Read)) { }   // fails now, not after minutes, if the game is running or the folder is protected
+            Work(rep => ready = PrepareData(dir, full, hd, rep, out why));
+        } catch (UnauthorizedAccessException ex) {
+            Msg("Windows denied access to the game folder. Right-click the installer and choose \"Run as administrator\".\r\n\r\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        } catch (Exception ex) { why = ex.Message; ready = null; }
+        if (ready == null) {
+            Msg("Nothing was changed.\r\n\r\n" + why + "\r\n\r\nIf Rogue Squadron is running, close it and try again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
         try {
             // a file already using the backup name that isn't the base exe (e.g. Steam's wrapped exe
             // renamed by hand) is moved aside, never trusted or overwritten
@@ -854,8 +1053,16 @@ class InstallerForm : Form {
             File.WriteAllBytes(exe + ".tmp", img);
             File.Copy(exe + ".tmp", exe, true);
             File.Delete(exe + ".tmp");
+            if (ready.Length > 0) {   // swap the game data in; if that fails the old exe goes back too, so the two always match
+                try {
+                    string old = data + ".old";
+                    File.Delete(old); File.Move(data, old);
+                    try { File.Move(ready, data); } catch { File.Move(old, data); throw; }
+                    File.Delete(old);
+                } catch { File.WriteAllBytes(exe, before); throw; }
+            }
         } catch (IOException ex) {
-            try { File.Delete(exe + ".tmp"); } catch { }
+            try { File.Delete(exe + ".tmp"); if (ready.Length > 0) File.Delete(ready); } catch { }
             Msg("Couldn't write the exe. Close Rogue Squadron if it's running and try again.\r\n\r\n" + ex.Message,
                 Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
@@ -866,8 +1073,9 @@ class InstallerForm : Form {
         }
         string m = ApplyMenu(dir, menu);
         if (m.Length > 0) done += "\r\n\r\n" + m;
-        m = ApplyCorData(dir, light);
+        m = full ? (On("glide") ? FixVoodoo(dir) : "") : ApplyCorData(dir, light);
         if (m.Length > 0) done += "\r\n\r\n" + m;
+        if (full) done += "\r\n\r\nYour original game data is saved as \"" + DataBackup + "\" (in DATA\\OUT). Keep it: it's what lets you undo or change the package.";
         Msg(done, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
         if (!cli) LoadFolder();
     }
@@ -881,6 +1089,7 @@ class InstallerForm : Form {
                 Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
+        if (On("full")) { Msg("The complete package is installed, and Corellia's new sky is part of it. Untick the package in the installer first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         string dir = folder.Text.Trim().Trim('"');
         bool clean = Md5(File.ReadAllBytes(Path.Combine(dir, ExeName))) == Md5(baseExe);
         bool want = mode == "on" ? true : mode == "off" ? false : !On("corsky");
@@ -908,13 +1117,13 @@ class InstallerForm : Form {
                                 (On("widescreen") ? " In the game, open Options > Video and select 856 x 480." : "");
         else if (On("widescreen")) msg += "\r\n\r\nIn the game, open Options > Video and select the widescreen resolution.";
         msg += "\r\n\r\nYour untouched exe is saved as \"" + BackupName + "\".";
-        WriteExe(img, msg, On("convergence"), On("corsky"));
+        WriteExe(img, msg, On("convergence"), On("corsky"), On("full"), On("hd"));
     }
 
     void DoRestore() {
         if (baseExe == null) return;
-        if (Msg("Put the original, unmodified exe back?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        WriteExe(baseExe, "The original exe has been restored. Every mod is removed.", false, false);
+        if (Msg("Put the original, unmodified game back?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        WriteExe(baseExe, "The original game has been restored. Every mod is removed.", false, false);
     }
 
     [STAThread]

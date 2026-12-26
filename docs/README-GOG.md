@@ -8,31 +8,51 @@ Optional fixes for the **GOG** release of **Star Wars: Rogue Squadron 3D**. Each
 2. Run `RogueSquadronModInstaller-GOG.exe`. If it's in the game's folder (or its `ROGUE` subfolder) it finds the game on its own. Otherwise, click **Browse…** and pick the game folder. The game itself is in the `ROGUE` subfolder, and the installer looks there too.
 3. Tick the options you want. Point at any option to see what it does.
 4. Click **Install selected**.
-5. Start the game once and quit, then turn off Windows XP compatibility mode as described below. Do this before creating a pilot.
-6. If you chose widescreen, start the game, open **Options → Video** and select the widescreen resolution. It replaces 1280 x 1024 in the list. If you also chose the Glide renderer, select 856 x 480 instead.
+5. If you chose widescreen, start the game, open **Options → Video** and select the widescreen resolution. It replaces 1280 x 1024 in the list. If you also chose the Glide renderer, select 856 x 480 instead.
 
-On first use the installer saves the GOG exe as `Rogue Squadron.original.EXE` (and `Bundle.002` as `Bundle.002.original` when you choose laser convergence). Every later install rebuilds the exe from that backup, so you can run the installer again at any time to change options. It shows the options that are installed now. **Restore original exe** removes every exe mod.
+On first use the installer saves the GOG exe as `Rogue Squadron.original.EXE` (and `Bundle.002` as `Bundle.002.original` when you choose laser convergence). Every later install rebuilds the exe from that backup, so you can run the installer again at any time to change options. It shows the options that are installed now. **Restore original game** removes every exe mod.
 
 The installer only accepts GOG's exe (2,492,928 bytes, MD5 `2B1658C168E1C379B2298A5ACAE60DAF`) or a folder holding that backup. That exe is identical to the CD v1.2 exe apart from a 1-byte no-CD change (the same one the Steam version has), which none of the mods touch. Close the game before installing.
 
-## Joystick buttons all bind as BUTTON 1 (Windows XP compatibility mode)
+## Joystick buttons all bind as BUTTON 1
+Tick **Joystick fix for Windows 10 and 11** (on by default, and always part of the complete package). In earlier versions you had to turn off Windows XP compatibility mode by hand. The fix is meant to make that unnecessary, but it was tested on the CD version, so if buttons still all show as BUTTON 1, right-click `Rogue Squadron.EXE` → **Properties → Compatibility** and untick compatibility mode there and under **Change settings for all users**.
 
-When the game runs in **Windows XP (Service Pack 3)** compatibility mode, a pilot you create is saved with the joystick switched off and no joystick bindings. Nothing responds in flight, **Defaults** on the joystick settings screen brings up no buttons, and every button you press is taken as **BUTTON 1** ("BUTTON 1 is already assigned…").
+Pilots created while it was broken keep the joystick switched off: open the joystick settings, click **Defaults**, and fly a mission so the game saves them.
 
-Windows turns that mode on by itself. Its Program Compatibility Assistant checks an exe the first time it runs and, for this game, switches on XP mode for your account and for all users. It checks again whenever the exe changes, so this happens after installing the game and again after every run of the mod installer. Once the exe has been checked, Windows leaves the setting alone, so the fix is to turn XP mode off after that first run:
+## New in 3.0: the complete package
+Everything made for the game since 2.1, as one option. It comes as `RogueSquadronPackage.pak`, which must sit next to the installer (it's in the same zip).
 
-1. Start the game once and quit.
-2. Right-click `ROGUE\Rogue Squadron.EXE` → **Properties → Compatibility**.
-3. Untick **Run this program in compatibility mode for**.
-4. Click **Change settings for all users** and untick it there too, then click **OK** in both windows.
+**What's in it**
+- **Skies and light:** new skies, lighting, haze and distant landscapes across the missions, from a frozen Hoth morning to a dusk on Gerrard V and an ash night on Sullust. The far hills fade into the haze instead of popping up.
+- **Sun shadows** under buildings and objects (can be turned off).
+- **Cockpits:** redrawn cockpits for all craft with working displays, and a live bomb camera in the Y-wing. In cockpit view, hold the bomb button and let go to drop; the console screen shows where it will land. In the outside views, holding it still opens the full bombing view.
+- **Collision fix:** craft crashed into buildings and terrain they should have missed, mostly in cockpit view and while rolling, because the game tested the wrong points.
+- **Mission fixes:** cutscenes that crashed or showed the wrong thing, objects you could fly through, buildings on the wrong side on the radar, enemies shooting through walls, things vanishing at the screen edges, and more.
+- **Flight:** updated steering, and X-Wing Alliance style flight in cockpit view (each can be turned off).
+- **Extras:** front and rear radar scopes, targeting keys (T next, Y previous, R nearest, E attacking you) and tougher TIE pilots (each can be turned off).
+- **Included from the list below:** joystick fix, no per-craft deadzones, laser auto-convergence, Rogue Leader style flight, faster lasers, linear stick, small stick movement fix, widescreen, draw distance x1.5, T-16, any craft on the airspeeder and Kessel missions, Kasan's biography, orange crosshair, Corellia sunset (in a newer version) and the probe droid line. The rest stay your choice.
 
-Repeat this after each run of the mod installer (start the game once, quit, untick).
+**What you need**
+- A full installation of the game, with `DATA\OUT\DATA.DAT` on the hard disk (31,670,192 bytes, MD5 `E4D1D1F16F6EB5CE0E2B3E482C7CE9FE`). A Corellia sunset from version 1.9 to 2.1 is fine.
+- About 300 MB of free disk space, or 800 MB with the HD textures.
+- **Glide with dgVoodoo 2 is recommended.** That's how the package was made and played. The installer sets dgVoodoo's Glide texture memory for you if `dgVoodoo.conf` is in the game folder (`NumberOfTMUs = 2`, `MemorySizeOfTMU = 65536`); without that, textures can go missing. Set it yourself if you add dgVoodoo later.
 
-**Pilots created while XP mode was on keep the joystick switched off.** Either create a new pilot, or open the joystick settings, click **Defaults**, and fly a mission so the game saves them. After that every button can be assigned.
+**HD textures (optional, separate download).** Put `RogueSquadronHDTextures.pak` next to the installer as well and tick "HD textures". These are the game's own textures for the ground, craft and buildings, sharpened with AI to four times the detail. Without them those textures keep their original sharpness; the skies and cockpits are the same either way.
+
+**Undo.** The installer keeps your own game data as `DATA\OUT\DATA.original.DAT`. Untick the package, or click **Restore original game**, to put it back. The `.pak` files hold only the differences from your own copy of the game, and the installer checks the finished file before it replaces anything.
+
+**Status**
+- The game data of the GOG version hasn't been checked. If it differs from the CD version's, the installer says so and changes nothing; the other options still work.
+- With HD textures and Glide: flown by our tester across the missions while it was being made. The last few changes were checked by program only.
+- Without HD textures, and with Direct3D: built and checked file by file, but not flown yet.
+
 ## The mods
 
 | Mod | Default | Status |
 |---|---|---|
+| **Complete package** (needs RogueSquadronPackage.pak) | Off | See above |
+| HD textures (separate download) | Off | Tested with Glide |
+| Joystick fix for Windows 10 and 11 | On | Tested on the CD version |
 | Remove per-craft stick deadzones | On | Tested |
 | Remove aim assist (all craft except the Falcon) | On | Tested |
 | Remove aim assist for the Millennium Falcon | Off | Tested |
@@ -59,6 +79,9 @@ Repeat this after each run of the mod installer (start the game once, quit, unti
 | Probe droid radio line always plays on Defection at Corellia | On | Tested |
 
 Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim assist" (the installer won't let you tick both). Rogue Leader style flight shares convergence's code section, so it switches convergence on with it; you can still turn convergence off in the game. Draw distance needs widescreen (it builds on widescreen's terrain changes). The Glide renderer turns off "Bigger, centred HUD numbers". Everything else can be combined freely. Laser auto-convergence and the T-16 each add their own code section to the exe.
+
+### Joystick fix for Windows 10 and 11
+On newer Windows versions the game can fail to find the joystick: nothing responds, or every button is called "BUTTON 1". When Windows reports itself as NT, the game asks for DirectInput 3, and Windows 10 lists no joysticks to that version. The game then reads leftover memory instead of your buttons. This makes it always ask for DirectInput 5, as it does on Windows 98 (1 byte). If you saved a pilot while it was broken, click **Defaults** in the joystick settings or assign the buttons again.
 
 ### Remove per-craft stick deadzones
 Rogue Squadron applies three deadzones to the stick:
@@ -162,7 +185,7 @@ To go back to Direct3D, run the installer again without this option.
 - **dgVoodoo 2** (recommended, settings stay in the game folder): download a dgVoodoo 2 zip from https://github.com/dege-diosg/dgVoodoo2/releases (tested: v2.55). Copy `Glide2x.dll` from its `3Dfx` folder into the game folder. If you already use dgVoodoo's `DDraw.dll` for the menus, take `Glide2x.dll` from the same version. Run `dgVoodooCpl.exe` from the zip in the game folder and, on the Glide tab, set the resolution to your desktop resolution (or edit the `[Glide]` section of `dgVoodoo.conf`). Tested settings: `VideoCard = other_greater`, `OnboardRAM = 128`, `Resolution = h:1920, v:1080, refrate:119`, `Antialiasing = 8x`, `ForceVerticalSync = true`. Pick a card with at least 8 MB: the game offers fewer modes on smaller cards.
 - **nGlide** (installs into Windows, so its settings apply to every Glide game): install nGlide 2.10 from https://www.zeus-software.com/downloads/nglide and in its configurator set Screen resolution to your desktop resolution and Aspect ratio to Entire screen.
 
-Then start the game, open **Options â†’ Video** and select **856 x 480**.
+Then start the game, open **Options → Video** and select **856 x 480**.
 ### T-16 Skyhopper as a selectable craft
 The T-16 from Beggar's Canyon is complete in the game (model, cockpit, flight code), but you can only fly it in that bonus level. This option makes it selectable on every mission that allows the X-wing. With the airspeeder missions option it's offered on those too.
 
@@ -218,7 +241,7 @@ Defection at Corellia is set at night: a near-black sky, dark fog and ground lit
 - **Lighting:** each level's terrain data carries its own lighting: an ambient light, a light for buildings and objects, and a sun. Corellia gets Gerrard V's sunset lighting (ambient 24 to 85, sun colour 32,48,48 to 169,64,46; Corellia's sun direction is kept), and the building light becomes a warm white (184 to 240,215,190) so the buildings catch the sunset instead of looking blue.
 - **Terrain colours:** in Corellia's terrain textures the water becomes a deeper teal (the stock slate blue looked grey under the red sun) and the grass a little greener. Sand and rock are unchanged.
 
-Everything apart from the horizon colour and the sky switch (two small exe changes) is in `DATA\OUT\DATA.DAT`: about 67 KB in 323 places. The installer checks that those bytes are the stock game's before writing, and writes the stock bytes back when you untick the option or click **Restore original exe**, so no backup copy of the large file is needed. A 1.9 install of this option (sunset lighting only) is upgraded when you install again.
+Everything apart from the horizon colour and the sky switch (two small exe changes) is in `DATA\OUT\DATA.DAT`: about 67 KB in 323 places. The installer checks that those bytes are the stock game's before writing, and writes the stock bytes back when you untick the option or click **Restore original game**, so no backup copy of the large file is needed. A 1.9 install of this option (sunset lighting only) is upgraded when you install again.
 
 **Switching between sunset and stock.** `Switch Corellia sky.cmd` flips Corellia between this sunset look and the stock night look without opening the installer. Put it in the game folder next to `RogueSquadronModInstaller-GOG.exe` and double-click it. Every other option you have installed is kept; a message says which look is now active, and running it again switches back. (It runs the installer with `/corellia`; `/corellia on` and `/corellia off` set the look instead of flipping it.)
 
@@ -227,6 +250,12 @@ Early in Defection at Corellia, Wedge says "Imperial probe droids... dead ahead!
 
 With this option the first probe droid destroyed also raises that counter, so the line plays when the wingmen arrive or when you destroy the first probe droid, whichever comes first. It still plays only once. The code goes in an unused function in the exe (no new section).
 
+## Credits
+- Star Wars: Rogue Squadron 3D is by Factor 5 and LucasArts. These are unofficial fan-made mods, not connected to Lucasfilm, Disney or Factor 5. You need your own copy of the game.
+- Hoth's skyline uses terrain height data from **© Kartverket** (Norwegian Mapping Authority), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for use here.
+- Several skies are built from sky photos by [Poly Haven](https://polyhaven.com) (CC0).
+- HD textures were sharpened with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN).
+
 ## Not included
 - **Glide wrappers (dgVoodoo 2, nGlide):** third-party. The Glide option needs one, but it isn't included (see the Glide section above).
 - **DxWrapper, dinput.dll camera fix, rsLauncher, wingman.dll:** these are third-party files some setups use (the Wingman camera fix works with the GOG version too). They're not part of these mods and the installer doesn't touch them.
@@ -234,6 +263,7 @@ With this option the first probe droid destroyed also raises that counter, so th
 
 ## Files
 - `RogueSquadronModInstaller-GOG.exe`: the installer for the GOG version. It's a .NET Framework 4 app, which is built into Windows 10 and 11.
+- `RogueSquadronPackage.pak`: the complete package (differences only). `RogueSquadronHDTextures.pak`: the optional HD textures, a separate download.
 - `Switch Corellia sky.cmd`: flips Defection at Corellia between the sunset option and the stock night look (see the Corellia section).
 - `PATCHES.txt`: every changed byte with its file offset, virtual address, old and new value, and disassembly. Use it to apply the mods by hand or to port them. The offsets are the same for the GOG exe.
 - Source code (not needed to install): the installer's C# source, the patch generator, and the assembly source of the laser convergence, Rogue Leader flight, repair and T-16 code. It's in the `src` folder of the GitHub repo: https://github.com/Ma77i7yahu/rogue-squadron-pc-fixes

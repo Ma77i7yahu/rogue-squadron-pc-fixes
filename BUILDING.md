@@ -8,7 +8,7 @@ You don't need any of this to install the mods. It's for anyone who wants to reb
 
 ```
 cd src
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /optimize /out:RogueSquadronModInstaller.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll Installer.cs PatchData.cs BundleMenu.cs CorData.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /optimize /out:RogueSquadronModInstaller.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /resource:exe.bin,Exe.bin Installer.cs Package.cs PatchData.cs BundleMenu.cs CorData.cs
 ```
 
 Add `/define:STEAM` or `/define:GOG` for the Steam or GOG build.
@@ -35,3 +35,5 @@ The scripts were written for one machine, so check the paths at the top of each 
 `test/harness.cs` and `test/gogtest.cs` load the installer by reflection and compare its output exes against known-good builds. `test/combotest.cs` builds random option sets with the CD, Steam and GOG installers, checks the three agree apart from each version's known bytes, and checks the installer reads every option back from the exe it built. `test/uia.ps1` holds small helpers for driving the installer's window.
 
 Version 2.1 adds two small patches, both documented in `PATCHES.txt`: the trooper colour fix inside the Glide option (6 constant edits in the Glide animated-sprite frame code; standalone script `src/glide/sprite_palette.py`) and the "probeline" option for Defection at Corellia (a hook in the level init plus a cave in an unused function; standalone script `src/probeline/probe_line.py`, which also documents the mission event system it uses). `test/combotest.cs` covers the new option.
+
+Version 3.0 adds the complete package. `src/Package.cs` installs it. `src/exe.bin` holds its exe changes and is built into the installer; `RogueSquadronPackage.pak` and `RogueSquadronHDTextures.pak` (on the release page) hold the game-data differences. They were made by comparing finished game files with the originals; neither those files nor the scripts that made them are in this repo. `test/pkgtest.cs` tests installing, switching, upgrading from 2.1 and undoing; `test/check_exe.cs` checks the option combinations.

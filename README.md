@@ -1,8 +1,8 @@
 # Star Wars: Rogue Squadron 3D (PC) – Widescreen and Flight Mods
 
-Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadron 3D**: 16:9 widescreen, a longer draw distance, the game's 3dfx Glide renderer (through a Glide wrapper), stick deadzone and response fixes, aim assist removal or laser auto-convergence, a single orange crosshair, bigger HUD numbers, a one-life hard mode, a sunset sky for Defection at Corellia and a fix for its missing probe droid radio line, a playable T-16 Skyhopper, any craft on the airspeeder missions and on Rescue on Kessel, and more. Each mod can be turned on or off on its own, and the installer keeps a backup so you can change options or undo everything at any time.
+Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadron 3D**: 16:9 widescreen, a longer draw distance, the game's 3dfx Glide renderer (through a Glide wrapper), stick deadzone and response fixes, aim assist removal or laser auto-convergence, a single orange crosshair, bigger HUD numbers, a one-life hard mode, a sunset sky for Defection at Corellia and a fix for its missing probe droid radio line, a playable T-16 Skyhopper, any craft on the airspeeder missions and on Rescue on Kessel, and more. Version 3.0 adds the **complete package**: new skies, lighting and haze across the missions, redrawn cockpits, sun shadows, a collision fix and many mission fixes, as one option. Each mod can be turned on or off on its own, and the installer keeps a backup so you can change options or undo everything at any time.
 
-**This is a patch only.** No game files are included. You need your own copy of the game.
+**This is a patch only.** The package and HD texture files hold only the differences from your own copy of the game, and don't work without it. You need your own copy of the game.
 
 ## Download
 
@@ -10,16 +10,21 @@ Get the latest version from the [**Releases**](https://github.com/Ma77i7yahu/rog
 
 | Your copy | Download | Instructions |
 |---|---|---|
-| CD, with the official v1.2 update | `RogueSquadronMods-CD-v2.0.zip` | [README-CD](docs/README-CD.md) |
-| Steam | `RogueSquadronMods-Steam-v2.0.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
-| GOG | `RogueSquadronMods-GOG-v2.0.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
+| CD, with the official v1.2 update | `RogueSquadronMods-CD-v3.0.zip` | [README-CD](docs/README-CD.md) |
+| Steam | `RogueSquadronMods-Steam-v3.0.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
+| GOG | `RogueSquadronMods-GOG-v3.0.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
 
-Each zip holds the installer, its README, `PATCHES.txt` and `Switch Corellia sky.cmd` (flips Defection at Corellia between the sunset option and the stock night look). The installer checks your exe's MD5 and won't touch a version it doesn't recognise. `SHA256SUMS.txt` on the release page lets you check your download.
+**Optional:** `RogueSquadronHDTextures.pak` (147 MB) on the same page adds sharper ground, craft and building textures. Put it next to the installer.
+
+Each zip holds the installer, the complete package (`RogueSquadronPackage.pak`), its README, `PATCHES.txt` and `Switch Corellia sky.cmd` (flips Defection at Corellia between the sunset option and the stock night look). The installer checks your exe's MD5 and won't touch a version it doesn't recognise. `SHA256SUMS.txt` on the release page lets you check your download.
 
 ## The mods
 
 | Mod | Default | Status |
 |---|---|---|
+| **Complete package** (new in 3.0) | Off | Flown with HD textures and Glide on the CD version; other setups checked by program only |
+| HD textures (separate download) | Off | Tested with Glide |
+| Joystick fix for Windows 10 and 11 | On | Tested on the CD version |
 | Remove per-craft stick deadzones | On | Tested |
 | Remove aim assist (all craft except the Falcon) | On | Tested |
 | Remove aim assist for the Millennium Falcon | Off | Tested |
