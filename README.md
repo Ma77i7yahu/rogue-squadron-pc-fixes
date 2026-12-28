@@ -6,13 +6,15 @@ Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadro
 
 ## Download
 
+**If you have 3.0, update to 3.0.1:** in 3.0 the complete package was broken with Direct3D, the default (`mat_ids[num]!=0xFFFF` error, black and white checks, crashes). The HD textures file hasn't changed.
+
 Get the latest version from the [**Releases**](https://github.com/Ma77i7yahu/rogue-squadron-pc-fixes/releases/latest) page. Pick the one that matches your copy of the game:
 
 | Your copy | Download | Instructions |
 |---|---|---|
-| CD, with the official v1.2 update | `RogueSquadronMods-CD-v3.0.zip` | [README-CD](docs/README-CD.md) |
-| Steam | `RogueSquadronMods-Steam-v3.0.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
-| GOG | `RogueSquadronMods-GOG-v3.0.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
+| CD, with the official v1.2 update | `RogueSquadronMods-CD-v3.0.1.zip` | [README-CD](docs/README-CD.md) |
+| Steam | `RogueSquadronMods-Steam-v3.0.1.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
+| GOG | `RogueSquadronMods-GOG-v3.0.1.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
 
 **Optional:** `RogueSquadronHDTextures.pak` (147 MB) on the same page adds sharper ground, craft and building textures. Put it next to the installer.
 
@@ -22,7 +24,7 @@ Each zip holds the installer, the complete package (`RogueSquadronPackage.pak`),
 
 | Mod | Default | Status |
 |---|---|---|
-| **Complete package** (new in 3.0) | Off | Flown with HD textures and Glide on the CD version; other setups checked by program only |
+| **Complete package** (new in 3.0) | Off | Flown with HD textures and Glide on the CD version; with Direct3D all 16 main missions load (3.0.1), not flown through |
 | HD textures (separate download) | Off | Tested with Glide |
 | Joystick fix for Windows 10 and 11 | On | Tested on the CD version |
 | Remove per-craft stick deadzones | On | Tested |

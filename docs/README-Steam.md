@@ -22,6 +22,13 @@ On first use the installer saves the unwrapped exe as `Rogue Squadron.original.E
 
 The installer only accepts the Steam exe unwrapped with Steamless (2,492,928 bytes, MD5 `6684A72BDB34BB9657815740CBCF52CB`) or a folder holding that backup. That exe is identical to the CD v1.2 exe apart from Steam's own no-CD change, which none of the mods touch. A Steam update or **Verify integrity of game files** puts the wrapped exe back; just repeat the steps above. Close the game before installing.
 
+## Fixed in 3.0.1
+**The complete package now works with Direct3D**, which is what you get unless you tick the Glide option. In 3.0:
+- with HD textures, the game stopped with `Assertion failed! ... world_pc.c, Line: 53, mat_ids[num]!=0xFFFF`
+- without HD textures, craft and buildings were covered in black and white checks, and the game could crash as a mission started
+
+To update, run this installer over 3.0 and click install. The two `.pak` files are the same as in 3.0, so you don't need to download the HD textures again.
+
 ## New in 3.0: the complete package
 Everything made for the game since 2.1, as one option. It comes as `RogueSquadronPackage.pak`, which must sit next to the installer (it's in the same zip).
 
@@ -40,6 +47,15 @@ Everything made for the game since 2.1, as one option. It comes as `RogueSquadro
 - About 300 MB of free disk space, or 800 MB with the HD textures.
 - **Glide with dgVoodoo 2 is recommended.** That's how the package was made and played. The installer sets dgVoodoo's Glide texture memory for you if `dgVoodoo.conf` is in the game folder (`NumberOfTMUs = 2`, `MemorySizeOfTMU = 65536`); without that, textures can go missing. Set it yourself if you add dgVoodoo later.
 
+**Setting up dgVoodoo 2**
+1. Download a dgVoodoo 2 zip from https://github.com/dege-diosg/dgVoodoo2/releases (tested: v2.55).
+2. Copy these into the game folder, next to `Rogue Squadron.EXE`: `DDraw.dll` and `D3DImm.dll` (the x86 ones, from the `MS` folder), `Glide2x.dll` (the x86 one, from the `3Dfx` folder), `dgVoodoo.conf` and `dgVoodooCpl.exe`.
+3. Run `dgVoodooCpl.exe` from the game folder. On the Glide tab, set the resolution to your screen's.
+4. Run this installer, tick **Use the game's 3dfx Glide renderer** as well as the complete package, and install. It sets the Glide texture memory in `dgVoodoo.conf`.
+5. In the game, open **Options → Video** and select **856 x 480**. That's right even on a 1920 x 1080 or 4K screen: dgVoodoo draws the picture at the resolution from step 3.
+
+If you play with Direct3D instead, select the widescreen resolution (for example 1920 x 1080) in **Options → Video**. Installing the mods doesn't select it for you.
+
 **HD textures (optional, separate download).** Put `RogueSquadronHDTextures.pak` next to the installer as well and tick "HD textures". These are the game's own textures for the ground, craft and buildings, sharpened with AI to four times the detail. Without them those textures keep their original sharpness; the skies and cockpits are the same either way.
 
 **Undo.** The installer keeps your own game data as `DATA\OUT\DATA.original.DAT`. Untick the package, or click **Restore original game**, to put it back. The `.pak` files hold only the differences from your own copy of the game, and the installer checks the finished file before it replaces anything.
@@ -47,7 +63,8 @@ Everything made for the game since 2.1, as one option. It comes as `RogueSquadro
 **Status**
 - The game data of the Steam version hasn't been checked. If it differs from the CD version's, the installer says so and changes nothing; the other options still work.
 - With HD textures and Glide: flown by our tester across the missions while it was being made. The last few changes were checked by program only.
-- Without HD textures, and with Direct3D: built and checked file by file, but not flown yet.
+- With Direct3D: all 16 main missions load, with and without HD textures (checked on the CD version), but none has been flown to the end yet. Distant ground can shimmer a little more than with Glide.
+- Without HD textures on Glide: built and checked file by file, but not flown yet.
 
 ## The mods
 

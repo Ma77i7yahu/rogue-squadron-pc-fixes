@@ -1469,7 +1469,7 @@ Every 'old' value below has been checked against the original exe.
         ; input setup: DirectInput version asked for. Always 5 (was 3 when Windows reports NT)
 
 ==============================================================================
-[full] The complete package  (3.0): 428 changes to the original exe + new sections
+[full] The complete package  (3.0): 429 changes to the original exe + new sections
 ==============================================================================
 New sections (code and data, appended after the original file; bytes not listed here):
   .conv  VA 007FF000 size 1000 at file offset 260A00
@@ -1867,6 +1867,7 @@ New sections (code and data, appended after the original file; bytes not listed 
   off 1701C8  (VA 00570DC8 .text)  1083c030 -> 0083c040
   off 1701DF  (VA 00570DDF .text)  01 -> 00
   off 1701E4  (VA 00570DE4 .text)  03 -> 04
+  off 171976  (VA 00572576 .text)  8a8c24b0000000 -> b1019090909090
   off 175F0B  (VA 00576B0B .text)  20 -> 58
   off 175F1C  (VA 00576B1C .text)  5802 -> e001
   off 185462  (VA 00586062 .text)  25 -> b8
