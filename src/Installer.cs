@@ -1011,7 +1011,12 @@ class InstallerForm : Form {
     string FixVoodoo(string dir) {
         string c = Path.Combine(dir, "dgVoodoo.conf");
         try {
-            if (!File.Exists(c)) return "";
+            if (!File.Exists(c)) {
+                // dgVoodoo 2.55 comes without a dgVoodoo.conf, and its control panel saves to the user folder by default. With dgVoodoo's
+                // default texture memory the package shows a black screen, so write a small file here (it wins over the user folder).
+                File.WriteAllText(c, "Version = 0x255\r\n\r\n[Glide]\r\n\r\nVideoCard = other_greater\r\nOnboardRAM = 128\r\nMemorySizeOfTMU = 65536\r\nNumberOfTMUs = 2\r\nResolution = max\r\nAntialiasing = 4x\r\n3DfxWatermark = false\r\n", System.Text.Encoding.ASCII);
+                return "dgVoodoo.conf was created in the game folder with the Glide settings the package needs (your screen's full resolution, 4x antialiasing). dgVoodoo 2 uses it; other Glide wrappers ignore it.";
+            }
             var enc = System.Text.Encoding.GetEncoding(28591); string t = File.ReadAllText(c, enc), o = t;
             foreach (var kv in new[] { new[] { "NumberOfTMUs", "2" }, new[] { "MemorySizeOfTMU", "65536" } })
                 t = System.Text.RegularExpressions.Regex.Replace(t, "(?m)^(\\s*" + kv[0] + "\\s*=[ \\t]*)([^\\r\\n;]*)", x => { int v; return int.TryParse(x.Groups[2].Value.Trim(), out v) && v >= int.Parse(kv[1]) ? x.Value : x.Groups[1].Value + kv[1]; });
