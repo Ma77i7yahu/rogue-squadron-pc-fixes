@@ -144,6 +144,14 @@ class InstallerForm : Form {
         Check(g0, "tiepilots", "Tougher TIE pilots",
             "TIEs fire when you're in front of them and in range, keep up their speed, turn aside before ramming you, and take a little more " +
             "damage (a TIE Fighter two laser hits).\r\n\r\nUntick it for the original TIEs.");
+        Check(g0, "probedroids", "Tougher probe droids",
+            "Every probe droid turns to face its target and goes for you first when you're in range. Out of range, it still attacks " +
+            "buildings and other Rebel craft. In the original, many ignored you and hardly turned. This applies to every mission.\r\n\r\n" +
+            "Untick it for the original probe droids.");
+        Check(g0, "barkbombers", "Extra TIE Bombers on Barkhesh",
+            "Barkhesh gets three more waves of three TIE Bombers, which attack the convoy in the canyon, and a second bomber in the last " +
+            "attack. They make the mission quite a bit harder: you can lose transports to them.\r\n\r\n" +
+            "Untick it for the original number of bombers.");
 
         var g1 = Group(left, "Flight and controls");
         Check(g1, "joystick", "Joystick fix for Windows 10 and 11",
@@ -262,6 +270,11 @@ class InstallerForm : Form {
             "In the game, select 856 x 480 in Options > Video. To go back to Direct3D, install again without this " +
             "option.\r\n\r\nStatus: tested with dgVoodoo 2.55 and nGlide 2.10 together with every other option (Corellia, " +
             "Tatooine), at 856 x 480.");
+        Check(g2, "glide4k", "4K supersampling (Glide with dgVoodoo 2, for strong graphics cards)",
+            "dgVoodoo draws the picture at 3840 x 2160 and shrinks it to your screen. On a 1920 x 1080 screen that gives cleaner edges and " +
+            "sharper detail in the distance. In the game, still select 856 x 480.\r\n\r\nIt's four times the work of 1920 x 1080 for the graphics card. If the " +
+            "game gets slow, install again without this option.\r\n\r\nThis sets Resolution (and ScalingMode, if you haven't) in dgVoodoo.conf in the game folder " +
+            "(the file is created if it isn't there). Unticking it goes back to your screen's full resolution. It does nothing with nGlide or Direct3D.");
 
         var g4 = Group(right, "Miscellaneous improvements");
         Check(g4, "t16", "T-16 Skyhopper as a selectable craft",
@@ -369,7 +382,8 @@ class InstallerForm : Form {
         foreach (var key in new[] { "convergence", "rlflight", "full" })
             ((CheckBox)Opt(key).Box).CheckedChanged += (s, e) => UpdateEnabled();
         ((CheckBox)Opt("widescreen").Box).CheckedChanged += (s, e) => UpdateEnabled();
-        ((CheckBox)Opt("glide").Box).CheckedChanged += (s, e) => UpdateEnabled();
+        // ticking Glide picks up a 4K setting that is already in dgVoodoo.conf, so installing never undoes it unasked
+        ((CheckBox)Opt("glide").Box).CheckedChanged += (s, e) => { if (!loading) Set("glide4k", On("glide") && Voodoo4K(folder.Text.Trim().Trim('"'))); UpdateEnabled(); };
 
         string here = AppDomain.CurrentDomain.BaseDirectory;
         if (File.Exists(Path.Combine(here, ExeName))) folder.Text = here.TrimEnd('\\');
@@ -415,7 +429,8 @@ class InstallerForm : Form {
         rlButton.Enabled = ok && On("rlflight");
         // Glide: the menu gets 856x480 instead of the chosen 16:9 size, and the HUD numbers patch is for Direct3D
         res.Enabled = On("widescreen") && !On("glide") && ok;
-        if (On("glide")) Set("hudnumbers", false);
+        if (On("glide")) Set("hudnumbers", false); else Set("glide4k", false);
+        Opt("glide4k").Box.Enabled = ok && On("glide");
         if (full && !fullWas && !loading) foreach (var k in PackageOnly.Concat(new[] { "repair", "nonah", "failselect", "ceiling", "falconaim" })) Set(k, true);
         fullWas = full;
         if (full && !On("glide")) Set("hudnumbers", true);
@@ -425,7 +440,7 @@ class InstallerForm : Form {
         Opt("drawdist").Box.Enabled = ok && On("widescreen") && !full;
     }
     // options that only exist in the package, and options the package always contains
-    static readonly string[] PackageOnly = { "xwacockpit", "steering", "scopes", "targeting", "sunshadow", "tiepilots" };
+    static readonly string[] PackageOnly = { "xwacockpit", "steering", "scopes", "targeting", "sunshadow", "tiepilots", "probedroids", "barkbombers" };
     static readonly string[] PackageHas = { "joystick", "deadzone", "convergence", "rlflight", "lasers", "linear", "smallmoves", "widescreen", "drawdist",
         "t16", "anycraft", "kessel", "bios", "gunsight", "corsky", "probeline" };
     bool fullWas;
@@ -622,7 +637,7 @@ class InstallerForm : Form {
         if (pk != null) {
             foreach (var k in PackageHas) Set(k, true);
             foreach (var k in new[] { "falconaim", "repair", "nonah", "failselect", "onelife", "ceiling" }) Set(k, pk[k]);
-            Set("aimassist", false); Set("glide", GlideDevice.IsIn(cur)); Set("hudnumbers", !On("glide"));
+            Set("aimassist", false); Set("glide", GlideDevice.IsIn(cur)); Set("hudnumbers", !On("glide")); Set("glide4k", On("glide") && Voodoo4K(dir));
             uint bm = BitConverter.ToUInt32(cur, PatchData.RlButtonOffset);
             for (int i = 0; i < 16; i++) if (bm == 1u << i) rlButton.SelectedIndex = i;
             if (!On("glide")) SelectRes(cur);
@@ -661,6 +676,7 @@ class InstallerForm : Form {
             Set("nonah", new Patch("nonah", new[] { new Run(r.Offset, r.Old, old13) }).IsIn(cur));
         }
         Set("glide", !clean && GlideDevice.IsIn(cur));
+        Set("glide4k", On("glide") && Voodoo4K(dir));
         Set("corsky", !clean && (CorSky.IsIn(cur) || CorSky19.IsIn(cur)));
         if (!clean && On("widescreen")) SelectRes(cur);
         loading = false;
@@ -1007,24 +1023,57 @@ class InstallerForm : Form {
         if (err != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(err).Throw();
     }
 
-    // dgVoodoo gives the Glide renderer 1998-sized texture memory by default; the package's skies and textures need more.
-    string FixVoodoo(string dir) {
-        string c = Path.Combine(dir, "dgVoodoo.conf");
+    // The Resolution line of dgVoodoo.conf's [Glide] section ([DirectX] has one too). Group 2 = the value.
+    static readonly System.Text.RegularExpressions.Regex GlideRes = new System.Text.RegularExpressions.Regex(@"(?m)(^[ \t]*\[Glide\][^\r\n]*(?:\r?\n(?![ \t]*\[)[^\r\n]*)*?\r?\n[ \t]*Resolution[ \t]*=[ \t]*)([^\r\n]*)");
+    static readonly System.Text.Encoding ConfEnc = System.Text.Encoding.GetEncoding(28591);
+    static bool Is4K(string value) {   // "h:3840, v:2160" or "3840x2160", or larger
+        var m = System.Text.RegularExpressions.Regex.Match(value, @"h:\s*(\d{3,5})|(\d{3,5})\s*x\s*\d{3,5}");
+        return m.Success && int.Parse(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value) >= 3840;
+    }
+    // 4K is larger than most screens. With dgVoodoo's default ("unspecified") the picture then depends on display modes the driver may or may not
+    // offer; with stretched_ar dgVoodoo keeps the screen's own mode and does the shrinking itself.
+    const string General = "[General]\r\n\r\nScalingMode = stretched_ar\r\n\r\n";
+    static string SetScaling(string t) {
+        var rx = new System.Text.RegularExpressions.Regex(@"(?m)^([ \t]*ScalingMode[ \t]*=[ \t]*)([^\r\n]*)");
+        var m = rx.Match(t);
+        if (m.Success) return m.Groups[2].Value.Trim().Length > 0 && m.Groups[2].Value.Trim() != "unspecified" ? t : t.Substring(0, m.Groups[2].Index) + "stretched_ar" + t.Substring(m.Groups[2].Index + m.Groups[2].Length);
+        m = System.Text.RegularExpressions.Regex.Match(t, @"(?m)^[ \t]*\[General\][^\r\n]*");
+        if (m.Success) return t.Insert(m.Index + m.Length, "\r\nScalingMode = stretched_ar");
+        m = System.Text.RegularExpressions.Regex.Match(t, @"(?m)^[ \t]*\[Glide\]");
+        return m.Success ? t.Insert(m.Index, General) : t;
+    }
+    static bool Voodoo4K(string dir) {
+        try { var m = GlideRes.Match(File.ReadAllText(Path.Combine(dir, "dgVoodoo.conf"), ConfEnc)); return m.Success && Is4K(m.Groups[2].Value); } catch (Exception) { return false; }
+    }
+
+    // dgVoodoo gives the Glide renderer 1998-sized texture memory by default; the package's skies and textures need more. Also sets or clears 4K.
+    string FixVoodoo(string dir, bool full, bool k4) {
+        string c = Path.Combine(dir, "dgVoodoo.conf"), size = k4 ? "h:3840, v:2160" : "max";
         try {
             if (!File.Exists(c)) {
+                if (!full && !k4) return "";
                 // dgVoodoo 2.55 comes without a dgVoodoo.conf, and its control panel saves to the user folder by default. With dgVoodoo's
                 // default texture memory the package shows a black screen, so write a small file here (it wins over the user folder).
-                File.WriteAllText(c, "Version = 0x255\r\n\r\n[Glide]\r\n\r\nVideoCard = other_greater\r\nOnboardRAM = 128\r\nMemorySizeOfTMU = 65536\r\nNumberOfTMUs = 2\r\nResolution = max\r\nAntialiasing = 4x\r\n3DfxWatermark = false\r\n", System.Text.Encoding.ASCII);
-                return "dgVoodoo.conf was created in the game folder with the Glide settings the package needs (your screen's full resolution, 4x antialiasing). dgVoodoo 2 uses it; other Glide wrappers ignore it.";
+                File.WriteAllText(c, "Version = 0x255\r\n\r\n" + (k4 ? General : "") + "[Glide]\r\n\r\nVideoCard = other_greater\r\nOnboardRAM = 128\r\nMemorySizeOfTMU = 65536\r\nNumberOfTMUs = 2\r\nResolution = " + size + "\r\nAntialiasing = 4x\r\n3DfxWatermark = false\r\n", System.Text.Encoding.ASCII);
+                return "dgVoodoo.conf was created in the game folder with the Glide settings the game needs (" + (k4 ? "drawn at 3840 x 2160" : "your screen's full resolution") + ", 4x antialiasing). dgVoodoo 2 uses it; other Glide wrappers ignore it.";
             }
-            var enc = System.Text.Encoding.GetEncoding(28591); string t = File.ReadAllText(c, enc), o = t;
-            foreach (var kv in new[] { new[] { "NumberOfTMUs", "2" }, new[] { "MemorySizeOfTMU", "65536" } })
+            string t = File.ReadAllText(c, ConfEnc), o = t, said = "";
+            if (full) foreach (var kv in new[] { new[] { "NumberOfTMUs", "2" }, new[] { "MemorySizeOfTMU", "65536" } })
                 t = System.Text.RegularExpressions.Regex.Replace(t, "(?m)^(\\s*" + kv[0] + "\\s*=[ \\t]*)([^\\r\\n;]*)", x => { int v; return int.TryParse(x.Groups[2].Value.Trim(), out v) && v >= int.Parse(kv[1]) ? x.Value : x.Groups[1].Value + kv[1]; });
+            if (t != o) said = "the Glide texture memory was set to 2 x 64 MB, which the package needs";
+            var g = GlideRes.Match(t);
+            if (!g.Success && k4) throw new InvalidDataException("no Resolution line under [Glide]");
+            if (g.Success && Is4K(g.Groups[2].Value) != k4) {
+                var rate = System.Text.RegularExpressions.Regex.Match(g.Groups[2].Value, @"refrate:\s*\d+");   // the player's refresh rate stays
+                t = t.Substring(0, g.Groups[2].Index) + size + (rate.Success ? ", " + rate.Value : "") + t.Substring(g.Groups[2].Index + g.Groups[2].Length);
+                said += (said.Length > 0 ? ", and " : "") + (k4 ? "Glide now draws at 3840 x 2160" : "Glide draws at your screen's full resolution again");
+            }
+            if (k4) { string b4 = t; t = SetScaling(t); if (t != b4 && said.Length == 0) said = "the scaling mode was set for 4K"; }
             if (t == o) return "";
             if (!File.Exists(c + ".original")) File.Copy(c, c + ".original");
-            File.WriteAllText(c, t, enc);
-            return "dgVoodoo.conf: the Glide texture memory was set to 2 x 64 MB, which the package needs (your file is saved as \"dgVoodoo.conf.original\").";
-        } catch (Exception ex) { return "dgVoodoo.conf couldn't be changed (" + ex.Message + "). Set NumberOfTMUs to 2 and MemorySizeOfTMU to 65536 in it."; }
+            File.WriteAllText(c, t, ConfEnc);
+            return "dgVoodoo.conf: " + said + " (your first file is saved as \"dgVoodoo.conf.original\").";
+        } catch (Exception ex) { return "dgVoodoo.conf couldn't be changed (" + ex.Message + "). Under [Glide], set " + (full ? "NumberOfTMUs to 2, MemorySizeOfTMU to 65536 and " : "") + "Resolution to " + size + "."; }
     }
 
     void WriteExe(byte[] img, string done, bool menu, bool light) { WriteExe(img, done, menu, light, false, false); }
@@ -1078,7 +1127,9 @@ class InstallerForm : Form {
         }
         string m = ApplyMenu(dir, menu);
         if (m.Length > 0) done += "\r\n\r\n" + m;
-        m = full ? (On("glide") ? FixVoodoo(dir) : "") : ApplyCorData(dir, light);
+        m = !full ? ApplyCorData(dir, light) : "";
+        if (m.Length > 0) done += "\r\n\r\n" + m;
+        m = On("glide") && !ReferenceEquals(img, baseExe) ? FixVoodoo(dir, full, On("glide4k")) : "";
         if (m.Length > 0) done += "\r\n\r\n" + m;
         if (full) done += "\r\n\r\nYour original game data is saved as \"" + DataBackup + "\" (in DATA\\OUT). Keep it: it's what lets you undo or change the package.";
         Msg(done, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1118,6 +1169,7 @@ class InstallerForm : Form {
         catch (Exception ex) { Msg(ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
         string msg = applied.Count == 0 ? "No options were selected, so the exe is now the original."
                                         : "Installed:\r\n  - " + string.Join("\r\n  - ", applied);
+        if (On("glide4k")) msg += "\r\n  - 4K supersampling";
         if (On("glide")) msg += "\r\n\r\nGlide needs a Glide wrapper in the game folder or in Windows (dgVoodoo 2 or nGlide, see README)." +
                                 (On("widescreen") ? " In the game, open Options > Video and select 856 x 480." : "");
         else if (On("widescreen")) msg += "\r\n\r\nIn the game, open Options > Video and select the widescreen resolution.";

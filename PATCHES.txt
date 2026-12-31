@@ -1469,7 +1469,7 @@ Every 'old' value below has been checked against the original exe.
         ; input setup: DirectInput version asked for. Always 5 (was 3 when Windows reports NT)
 
 ==============================================================================
-[full] The complete package  (3.0): 429 changes to the original exe + new sections
+[full] The complete package  (3.0): 430 changes to the original exe + new sections
 ==============================================================================
 New sections (code and data, appended after the original file; bytes not listed here):
   .conv  VA 007FF000 size 1000 at file offset 260A00
@@ -1808,6 +1808,7 @@ New sections (code and data, appended after the original file; bytes not listed 
   off 0C529D  (VA 004C5E9D .text)  5f320a -> 9fb033
   off 0C6143  (VA 004C6D43 .text)  8b45fc0fbe4850 -> e9b8c339009090
   off 0C6AAA  (VA 004C76AA .text)  8b45088b4d088b5164895060 -> e951c9390090909090909090
+  off 0C9F84  (VA 004CAB84 .text)  a1c03f70 -> e9777d47
   off 0CAFD7  (VA 004CBBD7 .text)  20 -> 70
   off 0CB4E2  (VA 004CC0E2 .text)  d81d88145c00 -> e8d94a330090
   off 0CB564  (VA 004CC164 .text)  4c2cf6ff -> 85853900
@@ -2230,6 +2231,13 @@ Turning a part of the package off (package bytes -> bytes when off):
   off 003881  (VA 00404481 .text)  e89abe3f0090909090909090909090909090909090 -> 8b4dccd9412cd84d0c8b55ccd842308b45ccd95830
   off 007DBB  (VA 004089BB .text)  e820783f0090909090 -> 8b55a88b8560ffffff
   off 0AF21C  (VA 004AFE1C .text)  ec088b45088b4804894df88b41348945fc31d28891870000008891ba0000006689918800000089c18b4154f7d8713083796c28772a0fb7116a025883fa0c740b83ea1283fa0177178d42036bc00af6053d42700004740201c089415489416c518d416c508b4df8ff7138e87511f5ff83c40ca1085570008b55fc8d9482c0000000ff720cff7208ff7204ff328b4df8ff713890909090909090909090909090 -> ec088b45088b4804894df88b55f88b42348945fc8b4df8c68187000000008b55f8c682ba000000008b45f866c7808800000000008b4df88b5134528b45f88b483483c16c518b55f88b423850e89311f5ff83c40c8b0d085570008b55fc8b848acc000000508b0d085570008b55fc8b848ac8000000508b0d085570008b55fc8b848ac4000000508b0d085570008b55fc8b848ac0000000508b4df88b513852
+[probedroids]
+  off 0A3AA1  (VA 004A46A1 .text)  e99aab3500cccc8b4d08ff7138e8c7daf5ff5984c00f8539030000c745e800000000e941020000cccccccccccccccccccccc -> 558bec8b450c508b4d088b51348b829c000000508b4d088b51348b8298000000508b4d088b513852e89cd3f5ff83c4105dc3
+  off 0A3AD3  (VA 004A46D3 .text)  e9b0b23500cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc -> 558bec8b45088b483851e84edbf5ff83c40425ff00000085c074176a006a008b550c528b45088b483851e8dde2f5ff83c4105dc3
+  off 0A3D02  (VA 004A4902 .text)  e9a1fdffff9090 -> c745e800000000
+  off 343981  (VA 00942981 .clog)  00 -> 01
+[barkbombers]
+  off 343980  (VA 00942980 .clog)  00 -> 01
 [falconaim]
   off 016676  (VA 00417276 .text)  00000040 -> 0ad7633f
 [repair]

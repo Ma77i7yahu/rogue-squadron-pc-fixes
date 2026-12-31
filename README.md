@@ -6,15 +6,17 @@ Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadro
 
 ## Download
 
-**If you have 3.0 or 3.0.1, update to 3.0.2.** In 3.0 the complete package was broken with Direct3D, the default (`mat_ids[num]!=0xFFFF` error, black and white checks, crashes). In 3.0.1 the Glide setup steps could give a black screen. The HD textures file hasn't changed.
+**New in 3.0.3:** turn off the tougher probe droids or the extra TIE Bombers on Barkhesh if the complete package is too hard, and an optional 4K supersampling setting for Glide.
+
+**If you have 3.0 or 3.0.1, please update.** In 3.0 the complete package was broken with Direct3D, the default (`mat_ids[num]!=0xFFFF` error, black and white checks, crashes). In 3.0.1 the Glide setup steps could give a black screen. The HD textures file hasn't changed.
 
 Get the latest version from the [**Releases**](https://github.com/Ma77i7yahu/rogue-squadron-pc-fixes/releases/latest) page. Pick the one that matches your copy of the game:
 
 | Your copy | Download | Instructions |
 |---|---|---|
-| CD, with the official v1.2 update | `RogueSquadronMods-CD-v3.0.2.zip` | [README-CD](docs/README-CD.md) |
-| Steam | `RogueSquadronMods-Steam-v3.0.2.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
-| GOG | `RogueSquadronMods-GOG-v3.0.2.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
+| CD, with the official v1.2 update | `RogueSquadronMods-CD-v3.0.3.zip` | [README-CD](docs/README-CD.md) |
+| Steam | `RogueSquadronMods-Steam-v3.0.3.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
+| GOG | `RogueSquadronMods-GOG-v3.0.3.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
 
 **Optional:** `RogueSquadronHDTextures.pak` (147 MB) on the same page adds sharper ground, craft and building textures. Put it next to the installer.
 
@@ -26,6 +28,8 @@ Each zip holds the installer, the complete package (`RogueSquadronPackage.pak`),
 |---|---|---|
 | **Complete package** (new in 3.0) | Off | Flown with HD textures and Glide on the CD version; with Direct3D all 16 main missions load (3.0.1), not flown through |
 | HD textures (separate download) | Off | Tested with Glide |
+| Tougher probe droids (needs the package; can be turned off from 3.0.3) | On with the package | On: tested. Off: puts the original droid code back, not flown to the end |
+| Extra TIE Bombers on Barkhesh (needs the package; can be turned off from 3.0.3) | On with the package | On: tested. Off: checked in the mission, not flown to the end |
 | Joystick fix for Windows 10 and 11 | On | Tested on the CD version |
 | Remove per-craft stick deadzones | On | Tested |
 | Remove aim assist (all craft except the Falcon) | On | Tested |
@@ -39,6 +43,7 @@ Each zip holds the installer, the complete package (`RogueSquadronPackage.pak`),
 | 16:9 widescreen (Hor+) | On | Tested at 1920 x 1080 |
 | Draw distance x1.5 (needs widescreen) | Off | Tested on Corellia and other missions |
 | 3dfx Glide renderer (needs a Glide wrapper) | Off | Tested with dgVoodoo 2.55 and nGlide 2.10 at 856 x 480 |
+| 4K supersampling (needs Glide with dgVoodoo 2) | Off | Tested with dgVoodoo 2.55 on an RTX 3060 |
 | T-16 Skyhopper as a selectable craft | Off | Tested in full missions (1.3 changes tested) |
 | Any craft on the airspeeder missions | Off | Tested on mission 7 and one other |
 | Any craft on Rescue on Kessel, all with the ion cannon | Off | Tested |

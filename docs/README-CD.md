@@ -13,6 +13,15 @@ On first use the installer saves your untouched exe as `Rogue Squadron.original.
 
 The installer only accepts the unmodified v1.2 exe (2,492,928 bytes, MD5 `2D5EE8852EB99F329318325C51742324`) or a folder holding that backup. Close the game before installing.
 
+## New in 3.0.3
+**Tougher probe droids is now its own option**, on by default with the complete package. The change has been in the package since 3.0, but these notes didn't mention it: every probe droid turns to face its target and goes for you first when you're in range. In the original, many ignored you. Untick it to get the original probe droids back.
+
+**Extra TIE Bombers on Barkhesh is also its own option**, on by default with the complete package. Since 3.0, Barkhesh has had three more waves of three TIE Bombers attacking the convoy in the canyon, and a second bomber in the last attack. Untick it if the mission is too hard: you then get the original number of bombers.
+
+**4K supersampling is a new option** for Glide with dgVoodoo 2, off by default. dgVoodoo draws the picture at 3840 x 2160 and shrinks it to your screen, so on a 1920 x 1080 screen edges are cleaner and the ground stays sharp much further away. It's four times the work for the graphics card. An RTX 3060 has plenty to spare; if the game gets slow, run the installer again and untick it.
+
+You only need this version if you want one of these options. The two `.pak` files haven't changed.
+
 ## Fixed in 3.0.2
 **Glide with dgVoodoo 2 could show a black screen** if you followed the setup steps in 3.0.1. The game needs more texture memory than dgVoodoo gives it by default, and the installer only raised it if `dgVoodoo.conf` was already in the game folder. dgVoodoo 2.55 doesn't come with that file. The installer now creates it. If you have a black screen with Glide, run this installer again. Direct3D isn't affected.
 
@@ -33,7 +42,7 @@ Everything made for the game since 2.1, as one option. It comes as `RogueSquadro
 - **Collision fix:** craft crashed into buildings and terrain they should have missed, mostly in cockpit view and while rolling, because the game tested the wrong points.
 - **Mission fixes:** cutscenes that crashed or showed the wrong thing, objects you could fly through, buildings on the wrong side on the radar, enemies shooting through walls, things vanishing at the screen edges, and more.
 - **Flight:** updated steering, and X-Wing Alliance style flight in cockpit view (each can be turned off).
-- **Extras:** front and rear radar scopes, targeting keys (T next, Y previous, R nearest, E attacking you) and tougher TIE pilots (each can be turned off).
+- **Extras:** front and rear radar scopes, targeting keys (T next, Y previous, R nearest, E attacking you), tougher TIE pilots, tougher probe droids and extra TIE Bombers on Barkhesh (each can be turned off).
 - **Included from the list below:** joystick fix, no per-craft deadzones, laser auto-convergence, Rogue Leader style flight, faster lasers, linear stick, small stick movement fix, widescreen, draw distance x1.5, T-16, any craft on the airspeeder and Kessel missions, Kasan's biography, orange crosshair, Corellia sunset (in a newer version) and the probe droid line. The rest stay your choice.
 
 **What you need**
@@ -44,7 +53,7 @@ Everything made for the game since 2.1, as one option. It comes as `RogueSquadro
 **Setting up dgVoodoo 2**
 1. Download [dgVoodoo 2.55](https://github.com/dege-diosg/dgVoodoo2/releases/download/v2.55/dgVoodoo2_55.zip). That's the version the package was made with; newer ones aren't tested with it.
 2. Copy these files from the zip into the game folder, next to `Rogue Squadron.EXE` (the files only, not their folders): `DDraw.dll` and `D3DImm.dll` from `MS`, and `Glide2x.dll` from `3Dfx`.
-3. Run this installer, tick **Use the game's 3dfx Glide renderer** as well as the complete package, and install. It creates `dgVoodoo.conf` in the game folder, set to your screen's full resolution with 4x antialiasing. If the file is already there, it only raises the Glide texture memory.
+3. Run this installer, tick **Use the game's 3dfx Glide renderer** as well as the complete package, and install. It creates `dgVoodoo.conf` in the game folder, set to your screen's full resolution with 4x antialiasing. For a sharper picture on a strong graphics card, also tick **4K supersampling**. If the file is already there, the installer only changes the Glide texture memory and, for the 4K option, `Resolution` and `ScalingMode`.
 4. In the game, open **Options → Video** and select **856 x 480**. That's right even on a 1920 x 1080 or 4K screen: dgVoodoo draws the picture at your screen's resolution.
 
 To change dgVoodoo's settings later, edit `dgVoodoo.conf` in the game folder with Notepad. If you use `dgVoodooCpl.exe` instead, make sure the game folder is selected at the top. By default it can save to a Windows user folder, which the game ignores once it has its own file.
