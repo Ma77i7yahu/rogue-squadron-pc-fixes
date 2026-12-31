@@ -1042,19 +1042,31 @@ class InstallerForm : Form {
         m = System.Text.RegularExpressions.Regex.Match(t, @"(?m)^[ \t]*\[Glide\]");
         return m.Success ? t.Insert(m.Index, General) : t;
     }
+    // The game asks Glide for gamma 1.3. In full screen dgVoodoo 2.55 only applies it with this setting on (its default is off), and without it
+    // the whole picture is too dark.
+    static string SetGamma(string t) {
+        const string line = "InheritColorProfileInFullScreenMode = true";
+        var rx = new System.Text.RegularExpressions.Regex(@"(?mi)^([ \t]*InheritColorProfileInFullScreenMode[ \t]*=[ \t]*)([^\r\n;]*)");
+        var m = rx.Match(t);
+        if (m.Success) return m.Groups[2].Value.Trim().ToLowerInvariant() == "true" ? t : t.Substring(0, m.Groups[2].Index) + "true" + t.Substring(m.Groups[2].Index + m.Groups[2].Length);
+        m = System.Text.RegularExpressions.Regex.Match(t, @"(?mi)^[ \t]*\[General\][^\r\n]*");
+        if (m.Success) return t.Insert(m.Index + m.Length, "\r\n" + line);
+        m = System.Text.RegularExpressions.Regex.Match(t, @"(?mi)^[ \t]*\[Glide\]");
+        return m.Success ? t.Insert(m.Index, "[General]\r\n\r\n" + line + "\r\n\r\n") : t;
+    }
     static bool Voodoo4K(string dir) {
         try { var m = GlideRes.Match(File.ReadAllText(Path.Combine(dir, "dgVoodoo.conf"), ConfEnc)); return m.Success && Is4K(m.Groups[2].Value); } catch (Exception) { return false; }
     }
 
-    // dgVoodoo gives the Glide renderer 1998-sized texture memory by default; the package's skies and textures need more. Also sets or clears 4K.
+    // dgVoodoo gives the Glide renderer 1998-sized texture memory by default; the package's skies and textures need more. Also sets the brightness (SetGamma) and sets or clears 4K.
     string FixVoodoo(string dir, bool full, bool k4) {
         string c = Path.Combine(dir, "dgVoodoo.conf"), size = k4 ? "h:3840, v:2160" : "max";
         try {
             if (!File.Exists(c)) {
-                if (!full && !k4) return "";
                 // dgVoodoo 2.55 comes without a dgVoodoo.conf, and its control panel saves to the user folder by default. With dgVoodoo's
-                // default texture memory the package shows a black screen, so write a small file here (it wins over the user folder).
-                File.WriteAllText(c, "Version = 0x255\r\n\r\n" + (k4 ? General : "") + "[Glide]\r\n\r\nVideoCard = other_greater\r\nOnboardRAM = 128\r\nMemorySizeOfTMU = 65536\r\nNumberOfTMUs = 2\r\nResolution = " + size + "\r\nAntialiasing = 4x\r\n3DfxWatermark = false\r\n", System.Text.Encoding.ASCII);
+                // default texture memory the package shows a black screen, and without its colour setting every picture is too dark, so write a small file here
+                // (it wins over the user folder).
+                File.WriteAllText(c, "Version = 0x255\r\n\r\n[General]\r\n\r\n" + (k4 ? "ScalingMode = stretched_ar\r\n" : "") + "InheritColorProfileInFullScreenMode = true\r\n\r\n[Glide]\r\n\r\nVideoCard = other_greater\r\nOnboardRAM = 128\r\nMemorySizeOfTMU = 65536\r\nNumberOfTMUs = 2\r\nResolution = " + size + "\r\nAntialiasing = 4x\r\n3DfxWatermark = false\r\n", System.Text.Encoding.ASCII);
                 return "dgVoodoo.conf was created in the game folder with the Glide settings the game needs (" + (k4 ? "drawn at 3840 x 2160" : "your screen's full resolution") + ", 4x antialiasing). dgVoodoo 2 uses it; other Glide wrappers ignore it.";
             }
             string t = File.ReadAllText(c, ConfEnc), o = t, said = "";
@@ -1069,11 +1081,13 @@ class InstallerForm : Form {
                 said += (said.Length > 0 ? ", and " : "") + (k4 ? "Glide now draws at 3840 x 2160" : "Glide draws at your screen's full resolution again");
             }
             if (k4) { string b4 = t; t = SetScaling(t); if (t != b4 && said.Length == 0) said = "the scaling mode was set for 4K"; }
+            string b5 = t; t = SetGamma(t);
+            if (t != b5) said += (said.Length > 0 ? ", and " : "") + "the game's own brightness is now used in full screen (it was too dark)";
             if (t == o) return "";
             if (!File.Exists(c + ".original")) File.Copy(c, c + ".original");
             File.WriteAllText(c, t, ConfEnc);
             return "dgVoodoo.conf: " + said + " (your first file is saved as \"dgVoodoo.conf.original\").";
-        } catch (Exception ex) { return "dgVoodoo.conf couldn't be changed (" + ex.Message + "). Under [Glide], set " + (full ? "NumberOfTMUs to 2, MemorySizeOfTMU to 65536 and " : "") + "Resolution to " + size + "."; }
+        } catch (Exception ex) { return "dgVoodoo.conf couldn't be changed (" + ex.Message + "). Under [Glide], set " + (full ? "NumberOfTMUs to 2, MemorySizeOfTMU to 65536 and " : "") + "Resolution to " + size + ", and under [General], InheritColorProfileInFullScreenMode to true."; }
     }
 
     void WriteExe(byte[] img, string done, bool menu, bool light) { WriteExe(img, done, menu, light, false, false); }

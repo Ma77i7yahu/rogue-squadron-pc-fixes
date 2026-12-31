@@ -19,6 +19,9 @@ Tick **Joystick fix for Windows 10 and 11** (on by default, and always part of t
 
 Pilots created while it was broken keep the joystick switched off: open the joystick settings, click **Defaults**, and fly a mission so the game saves them.
 
+## Fixed in 3.0.4
+**Glide with dgVoodoo 2 was too dark in full screen.** The game asks Glide to brighten the picture, and dgVoodoo only does that when `InheritColorProfileInFullScreenMode = true` is set in `dgVoodoo.conf`. The file the installer has created since 3.0.2 didn't have that line, so every mission was too dark, most of all in the shadows. The installer now sets it, also in a `dgVoodoo.conf` you already have (your first file is kept as `dgVoodoo.conf.original`). To update, run this installer and click install. Direct3D and nGlide aren't affected by this setting.
+
 ## New in 3.0.3
 **Tougher probe droids is now its own option**, on by default with the complete package. The change has been in the package since 3.0, but these notes didn't mention it: every probe droid turns to face its target and goes for you first when you're in range. In the original, many ignored you. Untick it to get the original probe droids back.
 
@@ -26,7 +29,7 @@ Pilots created while it was broken keep the joystick switched off: open the joys
 
 **4K supersampling is a new option** for Glide with dgVoodoo 2, off by default. dgVoodoo draws the picture at 3840 x 2160 and shrinks it to your screen, so on a 1920 x 1080 screen edges are cleaner and the ground stays sharp much further away. It's four times the work for the graphics card. An RTX 3060 has plenty to spare; if the game gets slow, run the installer again and untick it.
 
-You only need this version if you want one of these options. The two `.pak` files haven't changed.
+The two `.pak` files haven't changed.
 
 ## Fixed in 3.0.2
 **Glide with dgVoodoo 2 could show a black screen** if you followed the setup steps in 3.0.1. The game needs more texture memory than dgVoodoo gives it by default, and the installer only raised it if `dgVoodoo.conf` was already in the game folder. dgVoodoo 2.55 doesn't come with that file. The installer now creates it. If you have a black screen with Glide, run this installer again. Direct3D isn't affected.
@@ -54,12 +57,12 @@ Everything made for the game since 2.1, as one option. It comes as `RogueSquadro
 **What you need**
 - A full installation of the game, with `DATA\OUT\DATA.DAT` on the hard disk (31,670,192 bytes, MD5 `E4D1D1F16F6EB5CE0E2B3E482C7CE9FE`). A Corellia sunset from version 1.9 to 2.1 is fine.
 - About 300 MB of free disk space, or 800 MB with the HD textures.
-- **Glide with dgVoodoo 2 is recommended.** That's how the package was made and played. The game needs more Glide texture memory than dgVoodoo's default, or the screen stays black. The installer sets this in `dgVoodoo.conf` in the game folder (`NumberOfTMUs = 2`, `MemorySizeOfTMU = 65536`) and creates the file if it isn't there.
+- **Glide with dgVoodoo 2 is recommended.** That's how the package was made and played. The game needs more Glide texture memory than dgVoodoo's default, or the screen stays black. The installer sets this in `dgVoodoo.conf` in the game folder (`NumberOfTMUs = 2`, `MemorySizeOfTMU = 65536`), along with the brightness setting (`InheritColorProfileInFullScreenMode = true`), and creates the file if it isn't there.
 
 **Setting up dgVoodoo 2**
 1. Download [dgVoodoo 2.55](https://github.com/dege-diosg/dgVoodoo2/releases/download/v2.55/dgVoodoo2_55.zip). That's the version the package was made with; newer ones aren't tested with it.
 2. Copy these files from the zip into the game folder, next to `Rogue Squadron.EXE` (the files only, not their folders): `DDraw.dll` and `D3DImm.dll` from `MS`, and `Glide2x.dll` from `3Dfx`.
-3. Run this installer, tick **Use the game's 3dfx Glide renderer** as well as the complete package, and install. It creates `dgVoodoo.conf` in the game folder, set to your screen's full resolution with 4x antialiasing. For a sharper picture on a strong graphics card, also tick **4K supersampling**. If the file is already there, the installer only changes the Glide texture memory and, for the 4K option, `Resolution` and `ScalingMode`.
+3. Run this installer, tick **Use the game's 3dfx Glide renderer** as well as the complete package, and install. It creates `dgVoodoo.conf` in the game folder, set to your screen's full resolution with 4x antialiasing. For a sharper picture on a strong graphics card, also tick **4K supersampling**. If the file is already there, the installer only changes the Glide texture memory, the brightness setting (`InheritColorProfileInFullScreenMode`) and, for the 4K option, `Resolution` and `ScalingMode`.
 4. In the game, open **Options → Video** and select **856 x 480**. That's right even on a 1920 x 1080 or 4K screen: dgVoodoo draws the picture at your screen's resolution.
 
 To change dgVoodoo's settings later, edit `dgVoodoo.conf` in the game folder with Notepad. If you use `dgVoodooCpl.exe` instead, make sure the game folder is selected at the top. By default it can save to a Windows user folder, which the game ignores once it has its own file.
@@ -211,7 +214,7 @@ Rogue Squadron has a second renderer next to Direct3D, written for 3dfx Voodoo c
 To go back to Direct3D, run the installer again without this option.
 
 **Setting up a Glide wrapper.** Either of these works (both tested):
-- **dgVoodoo 2** (recommended, settings stay in the game folder): download a dgVoodoo 2 zip from https://github.com/dege-diosg/dgVoodoo2/releases (tested: v2.55). Copy `Glide2x.dll` from its `3Dfx` folder into the game folder. If you already use dgVoodoo's `DDraw.dll` for the menus, take `Glide2x.dll` from the same version. With the complete package, that is all: the installer creates `dgVoodoo.conf` with the right settings (see [Setting up dgVoodoo 2](#new-in-30-the-complete-package)). Without the package, run `dgVoodooCpl.exe` from the zip, add and select the game folder at the top and, on the Glide tab, set the resolution to your desktop resolution (or edit the `[Glide]` section of `dgVoodoo.conf`). Tested settings: `VideoCard = other_greater`, `OnboardRAM = 128`, `Resolution = h:1920, v:1080, refrate:119`, `Antialiasing = 8x`, `ForceVerticalSync = true`. Pick a card with at least 8 MB: the game offers fewer modes on smaller cards.
+- **dgVoodoo 2** (recommended, settings stay in the game folder): download a dgVoodoo 2 zip from https://github.com/dege-diosg/dgVoodoo2/releases (tested: v2.55). Copy `Glide2x.dll` from its `3Dfx` folder into the game folder. If you already use dgVoodoo's `DDraw.dll` for the menus, take `Glide2x.dll` from the same version. That is all: the installer creates `dgVoodoo.conf` with the right settings. To change them, run `dgVoodooCpl.exe` from the zip, add and select the game folder at the top and, on the Glide tab, set the resolution to your desktop resolution (or edit the `[Glide]` section of `dgVoodoo.conf`). Tested settings: `VideoCard = other_greater`, `OnboardRAM = 128`, `Resolution = h:1920, v:1080, refrate:119`, `Antialiasing = 8x`, `ForceVerticalSync = true`. Pick a card with at least 8 MB: the game offers fewer modes on smaller cards.
 - **nGlide** (installs into Windows, so its settings apply to every Glide game): install nGlide 2.10 from https://www.zeus-software.com/downloads/nglide and in its configurator set Screen resolution to your desktop resolution and Aspect ratio to Entire screen.
 
 Then start the game, open **Options → Video** and select **856 x 480**.
