@@ -19,6 +19,19 @@ Tick **Joystick fix for Windows 10 and 11** (on by default, and always part of t
 
 Pilots created while it was broken keep the joystick switched off: open the joystick settings, click **Defaults**, and fly a mission so the game saves them.
 
+## New in 3.0.5
+**Crash after "Mission Complete" with Glide fixed.** The game could crash as it returned to the hangar after a mission. The ending has black bars at the top and bottom, and the game forgot about them when it drew the next full-screen picture: it started 70 rows too low and ran past the end of the screen's memory. That's a mistake in the original game. The official 1.2 update corrected it for Direct3D, but not for Glide. The fix is part of the Glide option. The crash was rare and couldn't be repeated at will, so if it still happens to you, please report it.
+
+**Camera and shake fix for high frame rates is a new option**, on by default. The game was made for about 30 frames per second. On a fast PC the outside camera slowly fell behind your craft, TIE fighters and probe droids shook too fast, and the dust from shots hitting the ground swelled into huge clouds. They now look the same at any frame rate. It needs no extra files.
+
+**Glide with dgVoodoo 2 now runs at your screen's refresh rate, up to 120 Hz.** The game always asks for 60 Hz. The installer adds your screen's rate to `dgVoodoo.conf` (`refrate` under `[Glide]`, and `EnumerateRefreshRates = true` under `[General]`). If you already set a rate there, it's kept. To go back to 60 Hz, set `refrate:60`.
+
+**Warmer sand on Mos Eisley.** With the complete package, sand in shadow was a cold grey, almost like asphalt. It now has a slight brown tinge. Sunlit sand, the sky and the craft look as before.
+
+**The installer checks the game's menu films.** The game finds them through a Windows setting, and when that's missing it stops on a black screen with music after the logo. The installer now tells you, and where it can, offers to repair it (Windows asks for permission).
+
+To update, close the game, run this installer on your game folder and click install. It keeps your options and HD textures. The two `.pak` files haven't changed.
+
 ## Fixed in 3.0.4
 **Glide with dgVoodoo 2 was too dark in full screen.** The game asks Glide to brighten the picture, and dgVoodoo only does that when `InheritColorProfileInFullScreenMode = true` is set in `dgVoodoo.conf`. The file the installer has created since 3.0.2 didn't have that line, so every mission was too dark, most of all in the shadows. The installer now sets it, also in a `dgVoodoo.conf` you already have (your first file is kept as `dgVoodoo.conf.original`). To update, run this installer and click install. Direct3D and nGlide aren't affected by this setting.
 
@@ -57,12 +70,12 @@ Everything made for the game since 2.1, as one option. It comes as `RogueSquadro
 **What you need**
 - A full installation of the game, with `DATA\OUT\DATA.DAT` on the hard disk (31,670,192 bytes, MD5 `E4D1D1F16F6EB5CE0E2B3E482C7CE9FE`). A Corellia sunset from version 1.9 to 2.1 is fine.
 - About 300 MB of free disk space, or 800 MB with the HD textures.
-- **Glide with dgVoodoo 2 is recommended.** That's how the package was made and played. The game needs more Glide texture memory than dgVoodoo's default, or the screen stays black. The installer sets this in `dgVoodoo.conf` in the game folder (`NumberOfTMUs = 2`, `MemorySizeOfTMU = 65536`), along with the brightness setting (`InheritColorProfileInFullScreenMode = true`), and creates the file if it isn't there.
+- **Glide with dgVoodoo 2 is recommended.** That's how the package was made and played. The game needs more Glide texture memory than dgVoodoo's default, or the screen stays black. The installer sets this in `dgVoodoo.conf` in the game folder (`NumberOfTMUs = 2`, `MemorySizeOfTMU = 65536`), along with the brightness setting (`InheritColorProfileInFullScreenMode = true`) and your screen's refresh rate (up to 120 Hz), and creates the file if it isn't there.
 
 **Setting up dgVoodoo 2**
 1. Download [dgVoodoo 2.55](https://github.com/dege-diosg/dgVoodoo2/releases/download/v2.55/dgVoodoo2_55.zip). That's the version the package was made with; newer ones aren't tested with it.
 2. Copy these files from the zip into the game folder, next to `Rogue Squadron.EXE` (the files only, not their folders): `DDraw.dll` and `D3DImm.dll` from `MS`, and `Glide2x.dll` from `3Dfx`.
-3. Run this installer, tick **Use the game's 3dfx Glide renderer** as well as the complete package, and install. It creates `dgVoodoo.conf` in the game folder, set to your screen's full resolution with 4x antialiasing. For a sharper picture on a strong graphics card, also tick **4K supersampling**. If the file is already there, the installer only changes the Glide texture memory, the brightness setting (`InheritColorProfileInFullScreenMode`) and, for the 4K option, `Resolution` and `ScalingMode`.
+3. Run this installer, tick **Use the game's 3dfx Glide renderer** as well as the complete package, and install. It creates `dgVoodoo.conf` in the game folder, set to your screen's full resolution with 4x antialiasing. For a sharper picture on a strong graphics card, also tick **4K supersampling**. If the file is already there, the installer only changes the Glide texture memory, the brightness setting (`InheritColorProfileInFullScreenMode`), the refresh rate (if none is set yet) and, for the 4K option, `Resolution` and `ScalingMode`.
 4. In the game, open **Options → Video** and select **856 x 480**. That's right even on a 1920 x 1080 or 4K screen: dgVoodoo draws the picture at your screen's resolution.
 
 To change dgVoodoo's settings later, edit `dgVoodoo.conf` in the game folder with Notepad. If you use `dgVoodooCpl.exe` instead, make sure the game folder is selected at the top. By default it can save to a Windows user folder, which the game ignores once it has its own file.
@@ -85,6 +98,7 @@ If you play with Direct3D instead, select the widescreen resolution (for example
 | **Complete package** (needs RogueSquadronPackage.pak) | Off | See above |
 | HD textures (separate download) | Off | Tested with Glide |
 | Joystick fix for Windows 10 and 11 | On | Tested on the CD version |
+| Camera and shake fix for high frame rates | On | Flown with Glide at 60 and 120 Hz; with Direct3D checked by program only |
 | Remove per-craft stick deadzones | On | Tested |
 | Remove aim assist (all craft except the Falcon) | On | Tested |
 | Remove aim assist for the Millennium Falcon | Off | Tested |
@@ -114,6 +128,15 @@ Laser auto-convergence uses the game's own targeting, so it replaces "Remove aim
 
 ### Joystick fix for Windows 10 and 11
 On newer Windows versions the game can fail to find the joystick: nothing responds, or every button is called "BUTTON 1". When Windows reports itself as NT, the game asks for DirectInput 3, and Windows 10 lists no joysticks to that version. The game then reads leftover memory instead of your buttons. This makes it always ask for DirectInput 5, as it does on Windows 98 (1 byte). If you saved a pilot while it was broken, click **Defaults** in the joystick settings or assign the buttons again.
+
+### Camera and shake fix for high frame rates
+Several effects moved by a fixed amount per frame instead of by time, so they ran too fast above about 30 frames per second. This changes them in the exe itself, with no extra DLL:
+- **Chase camera:** it took its step size from the shortest frame so far and ignored small corrections, so it fell further and further behind your craft.
+- **TIE fighters and probe droids:** their weaving and bobbing was added once per frame, which looked like shaking.
+- **Dust from shots hitting the ground:** it grew by 10% every frame, so it was several times too big at 60 frames per second and far worse at 120.
+- **Also:** your own craft going down, the derailed train, and the World Devastators' wreck and suction effect.
+
+It works with or without the complete package. It does much the same job as the camera fix in the third-party Wingman patch; using both together hasn't been tested, so pick one.
 
 ### Remove per-craft stick deadzones
 Rogue Squadron applies three deadzones to the stick:
@@ -210,6 +233,7 @@ Rogue Squadron has a second renderer next to Direct3D, written for 3dfx Voodoo c
 - **HUD numbers:** "Bigger, centred HUD numbers" is turned off. It's tuned for Direct3D's small font; Glide's font is drawn at 856 x 480, so it's already big.
 - **Radar wedge fix:** under Glide the radar's orange objective wedge flashed into a solid cone every few frames. The game builds the wedge in slices and steps the slice angle with a calculation that, at Glide's floating-point precision, sometimes lands just short of the next slice, so one slice is repeated up to 8 times. The step is replaced with an exact one. (Under Direct3D the bug doesn't show, and the fix changes nothing there.)
 - **Trooper colour fix:** under Glide, stormtroopers, rebel pilots and other animated sprites looked dark grey instead of white. Each animation frame keeps its own 16-colour palette, and the game's Glide code reserved and copied 3 bytes per colour while its Glide palette converter writes 4 (red, green, blue, alpha). Every frame swap therefore shifted the palette by 4 entries: the 4 brightest shades were lost and every pixel showed 4 shades darker. The Glide code now uses 4 bytes per colour throughout (6 small changes; Direct3D handles its palettes correctly and doesn't use this code).
+- **Full-screen picture fix (3.0.5):** the game could crash after "Mission Complete", because the height of the ending's black bars was added to the address of the next full-screen picture. It no longer is.
 
 To go back to Direct3D, run the installer again without this option.
 

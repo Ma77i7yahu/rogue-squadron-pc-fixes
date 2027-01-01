@@ -159,6 +159,11 @@ class InstallerForm : Form {
             "The game asks for a very old joystick interface that no longer lists any devices.\r\n\r\n" +
             "This makes it always use the newer one, so no compatibility settings are needed. Assign your buttons again in the game if " +
             "they were saved while it was broken.\r\n\r\nStatus: tested.");
+        Check(g1, "camshake", "Camera and shake fix for high frame rates",
+            "The game was made for about 30 frames per second. On a fast PC the outside camera slowly falls further and further behind your " +
+            "craft, fighters and probe droids shake up and down much faster than they should, and the dust from shots hitting the ground swells up into huge clouds.\r\n\r\n" +
+            "With this, they look the same at any frame rate. The same goes for your own craft going down, the derailed train, and the World Devastators. No extra files are " +
+            "needed.\r\n\r\nStatus: the camera and shaking were flown in Glide at 60 frames per second. Everything was checked by program from 24 to 240.");
         Check(g1, "deadzone", "Remove per-craft stick deadzones",
             "Every craft subtracted its own 10-25% deadzone from the stick on top of the 5% DirectInput one, so " +
             "about 15% of travel around centre did nothing and full stick only gave ~90% input.\r\n\r\n" +
@@ -266,7 +271,8 @@ class InstallerForm : Form {
             "- fixes stormtroopers, rebel pilots and other animated sprites looking dark grey instead of white (a " +
             "palette size bug in the game's Glide code: each frame's palette lost its 4 brightest shades).\r\n" +
             "- fixes the radar's orange objective wedge flickering to a solid cone every few frames (a rounding bug " +
-            "in the game that only shows up under Glide).\r\n\r\n" +
+            "in the game that only shows up under Glide).\r\n" +
+            "- fixes a crash that could happen after \"Mission Complete\" (version 1.2 corrected it for Direct3D only).\r\n\r\n" +
             "In the game, select 856 x 480 in Options > Video. To go back to Direct3D, install again without this " +
             "option.\r\n\r\nStatus: tested with dgVoodoo 2.55 and nGlide 2.10 together with every other option (Corellia, " +
             "Tatooine), at 856 x 480.");
@@ -431,7 +437,7 @@ class InstallerForm : Form {
         res.Enabled = On("widescreen") && !On("glide") && ok;
         if (On("glide")) Set("hudnumbers", false); else Set("glide4k", false);
         Opt("glide4k").Box.Enabled = ok && On("glide");
-        if (full && !fullWas && !loading) foreach (var k in PackageOnly.Concat(new[] { "repair", "nonah", "failselect", "ceiling", "falconaim" })) Set(k, true);
+        if (full && !fullWas && !loading) foreach (var k in PackageOnly.Concat(new[] { "camshake", "repair", "nonah", "failselect", "ceiling", "falconaim" })) Set(k, true);
         fullWas = full;
         if (full && !On("glide")) Set("hudnumbers", true);
         Opt("hudnumbers").Box.Enabled = ok && !On("glide") && !full;
@@ -497,6 +503,13 @@ class InstallerForm : Form {
         new Run(0x170198, Hex("25000100000500030000"), Hex("25000000000500040000")),
         new Run(0x1701C6, Hex("83e01083c030"), Hex("83e00083c040")),
         new Run(0x1701DD, Hex("25000100000500030000"), Hex("25000000000500040000")) });
+    // Full-screen picture fix (3.0.5, part of the Glide option; src\glidebar: bar.s, bar.py, endm.py). The hangar and mission results are set up
+    // by a player that writes a 640 x 480 picture straight to the screen. The Glide screen lock 0x577A00 adds the height of the top black bar
+    // ([0x72E078], 70 rows, left on after a mission) to the address, so the picture ran past the end of the screen memory and the game could crash
+    // (0x4EA2B0) after "Mission Complete". Version 1.2 corrected the same thing for Direct3D only (0x57C489). Now not added when writing.
+    public static readonly Patch FilmFix = new Patch("filmfix", new[] {
+        new Run(0x176E4C, Hex("0fbf0d78e072008b4424108b54240c0fafc803ca881df8126d00890e668b15e007790066895604668b0de2077900894608b00566894e06c7460c04000000c6461010c646110b884612884613c6461406c6461500884616c6461700c64618005eb0015b83c414c3"),
+                         Hex("8b44241031c984db740a0fbf0d78e072000fafc8034c240c881df8126d00890e8b15e0077900895604894608c7460c04000000c74610100b0505c7461406000500c64618005eb0015b83c414c39090909090909090909090909090909090909090909090909090")) });
     // Probe droid line (2.1). Corellia's init registers Wedge's probe droid line (handler 0x4E06FD, speech 0x275
     // + 0x234) as a one-shot event on counter[4] >= 1, which only a wingman AI waypoint at the farms raises. The
     // registration at 0x4E0327 now calls a cave in the unreferenced Speech.c function 0x48B3FD that registers it
@@ -636,7 +649,8 @@ class InstallerForm : Form {
         foreach (var k in PackageOnly) Set(k, pk != null && pk[k]);
         if (pk != null) {
             foreach (var k in PackageHas) Set(k, true);
-            foreach (var k in new[] { "falconaim", "repair", "nonah", "failselect", "onelife", "ceiling" }) Set(k, pk[k]);
+            foreach (var k in new[] { "camshake", "falconaim", "repair", "nonah", "failselect", "onelife", "ceiling" }) Set(k, pk[k]);
+            if (cur[0x5D88E] == 0x90) Set("camshake", true);   // the first 3.0.5 build had only the camera and shake part: show it as on, installing again adds the rest
             Set("aimassist", false); Set("glide", GlideDevice.IsIn(cur)); Set("hudnumbers", !On("glide")); Set("glide4k", On("glide") && Voodoo4K(dir));
             uint bm = BitConverter.ToUInt32(cur, PatchData.RlButtonOffset);
             for (int i = 0; i < 16; i++) if (bm == 1u << i) rlButton.SelectedIndex = i;
@@ -647,7 +661,7 @@ class InstallerForm : Form {
             return;
         }
         Set("hd", false);
-        foreach (var k in new[] { "deadzone", "aimassist", "linear", "smallmoves", "ceiling", "gunsight", "hudnumbers", "bios" })
+        foreach (var k in new[] { "camshake", "deadzone", "aimassist", "linear", "smallmoves", "ceiling", "gunsight", "hudnumbers", "bios" })
             Set(k, clean || PatchFor(k).IsIn(cur));
         Set("probeline", clean || ProbeLine.IsIn(cur));
         // versions 1.0-1.4 had no terrain piece budget run (0x1EC768): those installs still read as widescreen.
@@ -693,7 +707,7 @@ class InstallerForm : Form {
             var rs = Resolutions[res.SelectedIndex];
             var pkg = Package.BuildExe(baseExe, k => k == "bios" || k == "probeline" || On(k), On("glide"), rlButton.SelectedIndex + 1, rs[0], rs[1]);
             applied.Add("The complete package" + (On("hd") ? " with HD textures" : ""));
-            foreach (var k in PackageOnly.Concat(new[] { "falconaim", "ceiling", "nonah", "failselect", "repair", "onelife" })) if (On(k)) applied.Add(Opt(k).Title);
+            foreach (var k in PackageOnly.Concat(new[] { "camshake", "falconaim", "ceiling", "nonah", "failselect", "repair", "onelife" })) if (On(k)) applied.Add(Opt(k).Title);
             applied.Add("Tight turn on joystick button " + (rlButton.SelectedIndex + 1));
             applied.Add(On("glide") ? "Glide renderer (856 x 480 in the video menu)" : "Video menu: 1280 x 1024 replaced by " + rs[0] + " x " + rs[1]);
             return pkg;
@@ -701,7 +715,7 @@ class InstallerForm : Form {
         var keys = new List<string>();
         // convergence before rlflight: RL flight's code goes into the section convergence adds
         // drawdist right after widescreen: its old bytes are widescreen's output
-        foreach (var k in new[] { "deadzone", "aimassist", "falconaim", "linear", "widescreen", "drawdist", "ceiling", "smallmoves", "convergence", "rlflight", "lasers", "anycraft", "kessel", "nonah", "bios", "repair", "gunsight", "hudnumbers", "onelife", "failselect" })
+        foreach (var k in new[] { "camshake", "deadzone", "aimassist", "falconaim", "linear", "widescreen", "drawdist", "ceiling", "smallmoves", "convergence", "rlflight", "lasers", "anycraft", "kessel", "nonah", "bios", "repair", "gunsight", "hudnumbers", "onelife", "failselect" })
             if (On(k)) keys.Add(k);
         if (keys.Contains("rlflight") && !keys.Contains("convergence")) throw new InvalidOperationException("Rogue Leader flight needs laser convergence.");
         if (keys.Contains("drawdist") && !keys.Contains("widescreen")) throw new InvalidOperationException("Draw distance needs widescreen.");
@@ -732,7 +746,7 @@ class InstallerForm : Form {
             applied.Add("Video menu: 1280 x 1024 replaced by " + r[0] + " x " + r[1]);
         }
         if (glide) {
-            var gp = (keys.Contains("widescreen") ? GlideDevice.Runs.Concat(GlideModes.Runs) : GlideDevice.Runs).Concat(WedgeFix.Runs).Concat(TrooperFix.Runs);
+            var gp = (keys.Contains("widescreen") ? GlideDevice.Runs.Concat(GlideModes.Runs) : GlideDevice.Runs).Concat(WedgeFix.Runs).Concat(TrooperFix.Runs).Concat(FilmFix.Runs);
             foreach (var r in gp) {
                 for (int i = 0; i < r.Old.Length; i++)
                     if (img[r.Offset + i] != r.Old[i]) throw new InvalidOperationException("Unexpected bytes at 0x" + r.Offset.ToString("X") + " for glide");
@@ -990,19 +1004,20 @@ class InstallerForm : Form {
         if (h != null && h.SrcMd5 != m.DstMd5) { why = "The HD textures file belongs to another version of the package."; return null; }
         var want = h ?? m;
         report("Checking the game data", 0);
-        if (File.Exists(p) && new FileInfo(p).Length == want.DstLen && Package.FileMd5(p) == want.DstMd5) return "";
+        if (File.Exists(p) && Package.IsFinished(p, want)) return "";
         string src = StockData(dir, m.SrcMd5, out why);
         if (src == null) return null;
         long need = m.DstLen + (h != null ? h.DstLen : 0) + 50000000;
         var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(p)));
         if (drive.AvailableFreeSpace < need) { why = "Drive " + drive.Name + " needs " + need / 1000000 + " MB of free space (it has " + drive.AvailableFreeSpace / 1000000 + " MB)."; return null; }
-        if (h == null) { Package.Apply(m, src, n, x => report("Building the game data", x)); return n; }
+        if (h == null) { Package.Apply(m, src, n, x => report("Building the game data", x)); Sand(n); return n; }
         try {
             Package.Apply(m, src, t, x => report("Building the game data (1 of 2)", x));
             Package.Apply(h, t, n, x => report("Adding the HD textures (2 of 2)", x));
         } finally { File.Delete(t); }
-        return n;
+        Sand(n); return n;
     }
+    static void Sand(string n) { try { Package.TintSand(n); } catch { try { File.Delete(n); } catch (Exception) { } throw; } }
 
     // Runs the long part on its own thread behind a small progress window.
     void Work(Action<Action<string, double>> job) {
@@ -1044,9 +1059,10 @@ class InstallerForm : Form {
     }
     // The game asks Glide for gamma 1.3. In full screen dgVoodoo 2.55 only applies it with this setting on (its default is off), and without it
     // the whole picture is too dark.
-    static string SetGamma(string t) {
-        const string line = "InheritColorProfileInFullScreenMode = true";
-        var rx = new System.Text.RegularExpressions.Regex(@"(?mi)^([ \t]*InheritColorProfileInFullScreenMode[ \t]*=[ \t]*)([^\r\n;]*)");
+    static string SetGamma(string t) { return TurnOn(t, "InheritColorProfileInFullScreenMode"); }
+    static string TurnOn(string t, string name) {   // sets a true/false line of [General] to true
+        string line = name + " = true";
+        var rx = new System.Text.RegularExpressions.Regex(@"(?mi)^([ \t]*" + name + @"[ \t]*=[ \t]*)([^\r\n;]*)");
         var m = rx.Match(t);
         if (m.Success) return m.Groups[2].Value.Trim().ToLowerInvariant() == "true" ? t : t.Substring(0, m.Groups[2].Index) + "true" + t.Substring(m.Groups[2].Index + m.Groups[2].Length);
         m = System.Text.RegularExpressions.Regex.Match(t, @"(?mi)^[ \t]*\[General\][^\r\n]*");
@@ -1054,20 +1070,50 @@ class InstallerForm : Form {
         m = System.Text.RegularExpressions.Regex.Match(t, @"(?mi)^[ \t]*\[Glide\]");
         return m.Success ? t.Insert(m.Index, "[General]\r\n\r\n" + line + "\r\n\r\n") : t;
     }
+    // The game always asks Glide for 60 Hz (grSstWinOpen, VA 0x5767FE), whatever the screen can do. refrate in dgVoodoo.conf overrides that. Capped at
+    // 120, the fastest the game was flown at. Returns 0 (leave it out) when nothing above 60 fits.
+    const int MaxRate = 120;
+    static int PickRate(int now, IEnumerable<int> listed) {
+        int top = Math.Min(now, MaxRate), r = listed.Where(x => x <= top).DefaultIfEmpty(0).Max();
+        return r > 60 ? r : 0;
+    }
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Ansi)]
+    static extern bool EnumDisplaySettingsA(string device, int mode, byte[] devmode);
+    static int[] DisplayMode(int i) {   // width, height, Hz of the main screen's mode i (-1 = now), null = no such mode
+        var b = new byte[156]; b[36] = 156;
+        return EnumDisplaySettingsA(null, i, b) ? new[] { BitConverter.ToInt32(b, 108), BitConverter.ToInt32(b, 112), BitConverter.ToInt32(b, 120) } : null;
+    }
+    static int ScreenRate() {
+        try {
+            var now = DisplayMode(-1); if (now == null) return 0;
+            var all = new List<int>(); int[] m;
+            for (int i = 0; (m = DisplayMode(i)) != null; i++) if (m[0] == now[0] && m[1] == now[1]) all.Add(m[2]);
+            return PickRate(now[2], all);
+        } catch (Exception) { return 0; }
+    }
+    // adds the rate to [Glide] Resolution, unless the player's file already has one ("refrate:119" or "1920x1080@119"). dgVoodoo 2.55 ignores
+    // it and stays at 60 Hz unless EnumerateRefreshRates is on as well (its default is off).
+    static string SetRate(string t, int rate) {
+        var g = GlideRes.Match(t);
+        if (rate == 0 || !g.Success) return t;
+        string v = g.Groups[2].Value.Split(';')[0].TrimEnd();
+        if (v.Length == 0 || v.Contains("@") || v.IndexOf("refrate", StringComparison.OrdinalIgnoreCase) >= 0) return t;
+        return TurnOn(t.Insert(g.Groups[2].Index + v.Length, ", refrate:" + rate), "EnumerateRefreshRates");
+    }
     static bool Voodoo4K(string dir) {
         try { var m = GlideRes.Match(File.ReadAllText(Path.Combine(dir, "dgVoodoo.conf"), ConfEnc)); return m.Success && Is4K(m.Groups[2].Value); } catch (Exception) { return false; }
     }
 
     // dgVoodoo gives the Glide renderer 1998-sized texture memory by default; the package's skies and textures need more. Also sets the brightness (SetGamma) and sets or clears 4K.
     string FixVoodoo(string dir, bool full, bool k4) {
-        string c = Path.Combine(dir, "dgVoodoo.conf"), size = k4 ? "h:3840, v:2160" : "max";
+        string c = Path.Combine(dir, "dgVoodoo.conf"), size = k4 ? "h:3840, v:2160" : "max"; int hz = ScreenRate();
         try {
             if (!File.Exists(c)) {
                 // dgVoodoo 2.55 comes without a dgVoodoo.conf, and its control panel saves to the user folder by default. With dgVoodoo's
                 // default texture memory the package shows a black screen, and without its colour setting every picture is too dark, so write a small file here
                 // (it wins over the user folder).
-                File.WriteAllText(c, "Version = 0x255\r\n\r\n[General]\r\n\r\n" + (k4 ? "ScalingMode = stretched_ar\r\n" : "") + "InheritColorProfileInFullScreenMode = true\r\n\r\n[Glide]\r\n\r\nVideoCard = other_greater\r\nOnboardRAM = 128\r\nMemorySizeOfTMU = 65536\r\nNumberOfTMUs = 2\r\nResolution = " + size + "\r\nAntialiasing = 4x\r\n3DfxWatermark = false\r\n", System.Text.Encoding.ASCII);
-                return "dgVoodoo.conf was created in the game folder with the Glide settings the game needs (" + (k4 ? "drawn at 3840 x 2160" : "your screen's full resolution") + ", 4x antialiasing). dgVoodoo 2 uses it; other Glide wrappers ignore it.";
+                File.WriteAllText(c, SetRate("Version = 0x255\r\n\r\n[General]\r\n\r\n" + (k4 ? "ScalingMode = stretched_ar\r\n" : "") + "InheritColorProfileInFullScreenMode = true\r\n\r\n[Glide]\r\n\r\nVideoCard = other_greater\r\nOnboardRAM = 128\r\nMemorySizeOfTMU = 65536\r\nNumberOfTMUs = 2\r\nResolution = " + size + "\r\nAntialiasing = 4x\r\n3DfxWatermark = false\r\n", hz), System.Text.Encoding.ASCII);
+                return "dgVoodoo.conf was created in the game folder with the Glide settings the game needs (" + (k4 ? "drawn at 3840 x 2160" : "your screen's full resolution") + (hz > 0 ? ", " + hz + " Hz" : "") + ", 4x antialiasing). dgVoodoo 2 uses it; other Glide wrappers ignore it.";
             }
             string t = File.ReadAllText(c, ConfEnc), o = t, said = "";
             if (full) foreach (var kv in new[] { new[] { "NumberOfTMUs", "2" }, new[] { "MemorySizeOfTMU", "65536" } })
@@ -1083,11 +1129,65 @@ class InstallerForm : Form {
             if (k4) { string b4 = t; t = SetScaling(t); if (t != b4 && said.Length == 0) said = "the scaling mode was set for 4K"; }
             string b5 = t; t = SetGamma(t);
             if (t != b5) said += (said.Length > 0 ? ", and " : "") + "the game's own brightness is now used in full screen (it was too dark)";
+            string b6 = t; t = SetRate(t, hz);
+            if (t != b6) said += (said.Length > 0 ? ", and " : "") + "Glide now runs at " + hz + " Hz instead of 60";
             if (t == o) return "";
             if (!File.Exists(c + ".original")) File.Copy(c, c + ".original");
             File.WriteAllText(c, t, ConfEnc);
             return "dgVoodoo.conf: " + said + " (your first file is saved as \"dgVoodoo.conf.original\").";
         } catch (Exception ex) { return "dgVoodoo.conf couldn't be changed (" + ex.Message + "). Under [Glide], set " + (full ? "NumberOfTMUs to 2, MemorySizeOfTMU to 65536 and " : "") + "Resolution to " + size + ", and under [General], InheritColorProfileInFullScreenMode to true."; }
+    }
+
+    // The game builds the folder of its menu films from a Windows setting, "Source Dir" + "Rogue\Data\" (exe 0x4EC741). Without it, it opens the
+    // small BUNDLE.001 next to the exe instead and waits behind a message nobody can see: a black screen with music after the logo. Steam only
+    // writes the setting when the game is started from Steam, and removing the game deletes it.
+    const string GameKey = @"SOFTWARE\LucasArts Entertainment Company LLC\Rogue Squadron\v1.0", Films = @"Rogue\Data\BUNDLE.001";
+    const int MaxSource = 68;   // the game's buffer is 80 bytes, with "Rogue\Data\" and the end of the text in it
+    public static Func<string> ReadSource = () => {
+        using (var b = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry32))
+        using (var k = b.OpenSubKey(GameKey)) return k == null ? null : k.GetValue("Source Dir") as string;
+    };
+    static string SaveArgs(string v) { return "add \"HKLM\\" + GameKey + "\" /v \"Source Dir\" /t REG_SZ /d \"" + v + "\\\" /f /reg:32"; }   // v ends in \, doubled before the quote
+    public static Action<string> SaveSource = v => {   // needs administrator rights, so Windows asks the player
+        var s = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "reg.exe"), SaveArgs(v)) {
+            Verb = "runas", UseShellExecute = true, WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden };
+        using (var p = System.Diagnostics.Process.Start(s)) p.WaitForExit();
+    };
+    static bool HasFilms(string source) {   // as the game does it: the texts are simply joined
+        if (string.IsNullOrEmpty(source)) return false;
+        try { var f = new FileInfo(source + Films); return f.Exists && f.Length > 1000000; } catch (Exception) { return false; }
+    }
+    // The setting that fits this game folder ("...\" above a folder called ROGUE that holds the films), or null
+    static string SourceFor(string dir) {
+        try {
+            var d = new DirectoryInfo(Path.GetFullPath(dir).TrimEnd('\\'));
+            if (d.Parent == null || !d.Name.Equals("Rogue", StringComparison.OrdinalIgnoreCase)) return null;
+            string s = d.Parent.FullName.TrimEnd('\\') + "\\";
+            return HasFilms(s) ? s : null;
+        } catch (Exception) { return null; }
+    }
+    string CheckFilms(string dir) {
+        try {
+            string now = ReadSource();
+            if (HasFilms(now) && now.Length <= MaxSource) return "";
+            const string black = "the game would stop on a black screen with music after the logo";
+            string want = SourceFor(dir);
+            if (want != null && want.Length > MaxSource)
+                return "WARNING: the path of the game folder is too long for the game to find its menu films, so " + black + ". Move the game to a folder with a shorter path (\"" + want + "\" has " + want.Length + " characters, the game can use " + MaxSource + ").";
+            if (want == null) return string.IsNullOrEmpty(now)
+                ? "WARNING: the Windows setting that tells the game where its menu films are is missing, so " + black + ". Reinstall the game (Steam: also press Play once), then run this installer again."
+                : "NOTE: the game's menu films weren't found in \"" + now + "\". If you play with the CD, insert it before you start the game; without the films, " + black + ".";
+            string later = "WARNING: the setting for the menu films wasn't repaired, so " + black + ". Run this installer again to repair it" +
+#if STEAM
+                ", or start the game once from Steam.";
+#else
+                ", or reinstall the game.";
+#endif
+            if (Msg("The Windows setting that tells the game where its menu films are is " + (string.IsNullOrEmpty(now) ? "missing" : "wrong") + ". Without it, " + black +
+                    ".\r\n\r\nRepair it now? Windows will ask for permission to let \"Registry Console Tool\" make the change.", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return later;
+            try { SaveSource(want); } catch (System.ComponentModel.Win32Exception) { }   // the player said no to Windows
+            return HasFilms(ReadSource()) ? "The Windows setting for the game's menu films was repaired." : later;
+        } catch (Exception ex) { return "The Windows setting for the game's menu films couldn't be checked (" + ex.Message + ")."; }
     }
 
     void WriteExe(byte[] img, string done, bool menu, bool light) { WriteExe(img, done, menu, light, false, false); }
@@ -1146,6 +1246,8 @@ class InstallerForm : Form {
         m = On("glide") && !ReferenceEquals(img, baseExe) ? FixVoodoo(dir, full, On("glide4k")) : "";
         if (m.Length > 0) done += "\r\n\r\n" + m;
         if (full) done += "\r\n\r\nYour original game data is saved as \"" + DataBackup + "\" (in DATA\\OUT). Keep it: it's what lets you undo or change the package.";
+        m = CheckFilms(dir);
+        if (m.Length > 0) done += "\r\n\r\n" + m;
         Msg(done, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
         if (!cli) LoadFolder();
     }

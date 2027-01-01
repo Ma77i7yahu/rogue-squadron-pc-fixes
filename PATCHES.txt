@@ -2257,3 +2257,66 @@ Turning a part of the package off (package bytes -> bytes when off):
 [probeline]
   off 0DF727  (VA 004E0327 .text)  e8d1b0faff90909090909090909090909090909090 -> 6a016a046a006a0068fd064e00e8edb1f2ff83c414
   off 08A7FD  (VA 0048B3FD .text)  6a016a046a006a0068fd064e00e81701f8ff83c4146a016a1d6a006a006828b44800e80201f8ff83c414c36a016a04e82ffff7ff83c408c3cccccccccccccccccccccccccccccccccccccccccccc -> 558bec833d284d70000075198b451425ff00000085c0740f33c98a0d80c0640083f9107402eb258b551481e2ff000000f7da1bd283e208528b4510508a4d0c518b550852e80500000083c4105dc3
+
+==============================================================================
+2027-01-01 additions (version 3.0.5). Same bytes with and without the complete package.
+==============================================================================
+
+==============================================================================
+[camshake] Camera and shake fix for high frame rates  (13 changes)
+==============================================================================
+  off 05D88E  (VA 0045E48E .text)  6 bytes: chase camera: keep the 1/30 s step limit instead of shrinking it to the shortest frame so far
+        8988a4000000
+     -> 909090909090
+  off 05D973  (VA 0045E573 .text)  1 bytes: chase camera: don't drop small speed corrections (0.01 -> 0.0)
+        10
+     -> 0c
+  off 004E5A  (VA 00405A5A .text)  18 bytes: fighter weave: change in proportion to the frame time
+        8b550cd84a748b450cd8808c0000008b4d0c
+     -> d84d14d80d34f35b00d84974d8818c000000
+  off 005109  (VA 00405D09 .text)  24 bytes: fighter weave, second part
+        8b4d0cd980a4000000d841788b550cd99aa40000008b450c
+     -> d94078d84d14d80d34f35b00d880a4000000d998a4000000
+  off 0A40CA  (VA 004A4CCA .text)  236 bytes: probe droid bob: rewritten to run on frame time
+        8bec8b4508d9404cd81da80d5c00dfe0f6c4410f85980000008b4d08d94148d81de80d5c00dfe0f6c441752f8b5508d94250d80d340e5c008b4508d958508b4d08d94150d81d380e5c00dfe0f6c401740a8b5508c742500000803f8b45088b4d08d9404cd849508b5508d95a4c8b4508d905380e5c00d8484c8b4d08d959488b5508d94250d81d380e5c00dfe0f6c44075138b4508d94048d81d380e5c00dfe0f6c401750a8b4d08c7414c00000000eb398b5508d94248d80d3c0e5c008b4508d958488b4d08d94148d81d400e5c00dfe0f6c40174148b5508c7424ccdcc4c3d8b4508c74050cdcc8c3f5dc3
+     -> 89e58b450889c1d9450cd80d34f35b00d9414cd81da80d5c00dfe0f6c441757ad94148d81de80d5c00dfe0f6c4417531d905340e5c00d825380e5c00d8c9d805380e5c00d84950d95950d94150d81d380e5c00dfe0f6c4017407c741500000803fd94150d825380e5c00d8c9d805380e5c00d8494cd9514cd95148d81d380e5c00dfe0f6c40174098179500000803f753ec7414c00000000eb35d9053c0e5c00d825380e5c00d8c9d805380e5c00d84948d95148d81d400e5c00dfe0f6c401740ec7414ccdcc4c3dc74150cdcc8c3fddd85dc3cccccccccccccccccccccccccccccccccccccccccccccccccc
+  off 0C2B83  (VA 004C3783 .text)  36 bytes: dust puffs from shots: grow by time instead of 10 percent every frame
+        8b4dfcd94120d80da4135c008b55fcd95a208b45fcd94024d80da4135c008b4dfcd95924
+     -> 8b45fc8b4df0d9058cf35b00d809d805f8f25b00d84820d95020d95824eb059090909090
+  off 0122D2  (VA 00412ED2 .text)  87 bytes: own craft going down: speed grows by time
+        8b4d08d981e80000008b5508d84a108b4508d958288b4d08d981e80000008b5508d84a148b4508d9582c8b4d08d981e80000008b5508d84a188b4508d958308b4d08d981e8000000d80d54f55b008b5508d99ae8000000
+     -> 8b4508d980e8000000d9c0d84810d95828d9c0d84814d9582cd9c0d84818d95830d90580f65b00d84d0cd805f8f25b00dec9d998e8000000eb1d9090909090909090909090909090909090909090909090909090909090
+  off 012509  (VA 00413109 .text)  24 bytes: own craft going down: roll
+        8b4d08d98140010000d8055cf45b008b5508d99a40010000
+     -> d90504f75b00d84d0c8b5508d88240010000d99a40010000
+  off 012546  (VA 00413146 .text)  24 bytes: own craft going down: roll, other way
+        8b5508d98240010000d8255cf45b008b4508d99840010000
+     -> d90504f75b00d84d0c8b4508d8a840010000d99840010000
+  off 0B49F9  (VA 004B55F9 .text)  48 bytes: derailed train: falls by time
+        d9050c115c00d84d0c8b4508d880b80000008b4d08d999b80000008b55088b4508d94228d880b80000008b4d08d95928
+     -> d9050c115c00d84d0c8b4508d880b8000000d990b8000000d84d0cd80d34f35b00d84028d95828eb0790909090909090
+  off 0B7B11  (VA 004B8711 .text)  36 bytes: World Devastator wreck: slows down by time
+        8b4db4d94124d80de4115c008b55b4d95a248b45b4d9402cd80de4115c008b4db4d9592c
+     -> 8b4db4d9058cf35b00d84d0cd82df8f25b00d94124d8c9d95924d8492cd9592ceb029090
+  off 0B7B37  (VA 004B8737 .text)  36 bytes: World Devastator wreck: slows down by time, second case
+        8b55b4d94224d80de8115c008b45b4d958248b4db4d9412cd80de8115c008b55b4d95a2c
+     -> 8b4db4d90574f45b00d84d0cd82df8f25b00d94124d8c9d95924d8492cd9592ceb029090
+  off 0BB0B7  (VA 004BBCB7 .text)  6 bytes: World Devastator suction effect: every 0.4 s instead of every 12 frames
+        d8259c125c00
+     -> d8251c026d00
+
+==============================================================================
+[glide] addition: full-screen picture fix (always with the Glide option)  (1 change)
+==============================================================================
+  off 176E4C  (VA 00577A4C .text)  103 bytes
+        0fbf0d78e072008b4424108b54240c0fafc803ca881df8126d00890e668b15e007790066895604668b0de2077900894608b00566894e06c7460c04000000c6461010c646110b884612884613c6461406c6461500884616c6461700c64618005eb0015b83c414c3
+     -> 8b44241031c984db740a0fbf0d78e072000fafc8034c240c881df8126d00890e8b15e0077900895604894608c7460c04000000c74610100b0505c7461406000500c64618005eb0015b83c414c39090909090909090909090909090909090909090909090909090
+        ; Glide screen lock fn 0x577A00: returned buffer + [0x72E078] (top black bar, 70 rows after a letterboxed
+        ; ending) * pitch. A 640 x 480 picture drawn with that address runs past the end of the buffer (crash at
+        ; 0x4EA2B0). New: the bar is only added when the screen is read back, not when it's written.
+
+==============================================================================
+[sand] Warmer shaded sand on Mos Eisley (complete package only; DATA\OUT\DATA.DAT as built by the package)
+==============================================================================
+  DATA.DAT off FFE72C  ambient 464e6a (70,78,106) -> 514e5f (81,78,95)
+  DATA.DAT off FFE734  sun, 3 floats 250,198,150 -> 239,198,161  (the sum with the ambient light stays the same)

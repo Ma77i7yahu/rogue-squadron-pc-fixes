@@ -151,7 +151,8 @@ static class Package {
         Buffer.BlockCopy(orig, 0, b, 0, origLen); Buffer.BlockCopy(tail, 0, b, origLen, tail.Length);
         Put(b, main, true, "the package");
         foreach (var t in toggles) if (!on(t.Key)) Put(b, t.Runs, false, t.Key);
-        if (!glide) {
+        if (glide) Put(b, InstallerForm.FilmFix.Runs, true, "the Glide film fix");
+        else {
             Put(b, d3d, true, "Direct3D");
             Buffer.BlockCopy(BitConverter.GetBytes(w), 0, b, PatchData.ResolutionOffset, 4);
             Buffer.BlockCopy(BitConverter.GetBytes(h), 0, b, PatchData.ResolutionOffset + 4, 4);
@@ -185,6 +186,35 @@ static class Package {
     static string Hex(byte[] b) { return BitConverter.ToString(b).Replace("-", "").ToLowerInvariant(); }
     public static string FileMd5(string p) {
         using (var m = MD5.Create()) using (var f = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan)) return Hex(m.ComputeHash(f));
+    }
+    // Mos Eisley's shaded sand, a little warmer (3.0.5; src\sandtint). Level 0's light record in the package's DATA.DAT, the same place with and without
+    // the HD textures: ambient 70,78,106 -> 81,78,95 and sun 250,198,150 -> 239,198,161. The sum is the same, so fully lit sand keeps its colour.
+    // Written after the .pak has been applied and checked, so the .pak files are still the 3.0 ones.
+    const int SandAt = 0xFFE728;
+    static readonly byte[] SandOld = Bytes("47000000464e6a00ffffff0000007a430000464300001643"), SandNew = Bytes("47000000514e5f00ffffff0000006f430000464300002143");
+    static byte[] Bytes(string h) { var b = new byte[h.Length / 2]; for (int i = 0; i < b.Length; i++) b[i] = Convert.ToByte(h.Substring(2 * i, 2), 16); return b; }
+    static bool SandIs(string p, byte[] want) {
+        var b = new byte[want.Length];
+        using (var f = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Read)) { f.Position = SandAt; if (f.Read(b, 0, b.Length) != b.Length) return false; }
+        for (int i = 0; i < b.Length; i++) if (b[i] != want[i]) return false;
+        return true;
+    }
+    public static void TintSand(string p) {
+        if (!SandIs(p, SandOld)) throw new InvalidDataException("The finished game data didn't match (Mos Eisley's light).");
+        using (var f = new FileStream(p, FileMode.Open, FileAccess.Write, FileShare.None)) { f.Position = SandAt; f.Write(SandNew, 0, SandNew.Length); }
+        if (!SandIs(p, SandNew)) throw new IOException("The game data couldn't be written.");
+    }
+    // Is p this .pak's result with the sand change in it, and nothing else different?
+    public static bool IsFinished(string p, Pak k) {
+        if (new FileInfo(p).Length != k.DstLen || !SandIs(p, SandNew)) return false;
+        using (var m = MD5.Create()) using (var f = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan)) {
+            var b = new byte[1 << 20]; long at = 0; int g;
+            while ((g = f.Read(b, 0, b.Length)) > 0) {
+                for (int i = 0; i < SandOld.Length; i++) { long o = SandAt + i - at; if (o >= 0 && o < g) b[o] = SandOld[i]; }
+                m.TransformBlock(b, 0, g, null, 0); at += g;
+            }
+            m.TransformFinalBlock(b, 0, 0); return Hex(m.Hash) == k.DstMd5;
+        }
     }
     // Rebuilds dst from src + pak and checks the finished file; a wrong result is deleted.
     public static void Apply(Pak k, string src, string dst, Action<double> progress) {

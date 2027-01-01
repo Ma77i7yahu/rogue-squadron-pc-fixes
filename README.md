@@ -6,7 +6,9 @@ Optional fixes and improvements for the PC version of **Star Wars: Rogue Squadro
 
 ## Download
 
-**Fixed in 3.0.4:** with Glide and dgVoodoo 2, the picture was too dark in every mission. If you play with Glide, please update.
+**New in 3.0.5:** fixes a crash after "Mission Complete" with Glide, the camera that fell behind your craft and the shaking enemies at high frame rates. Glide with dgVoodoo 2 now runs at up to 120 Hz. If you play with Glide, please update.
+
+**Fixed in 3.0.4:** with Glide and dgVoodoo 2, the picture was too dark in every mission.
 
 **New in 3.0.3:** turn off the tougher probe droids or the extra TIE Bombers on Barkhesh if the complete package is too hard, and an optional 4K supersampling setting for Glide.
 
@@ -16,9 +18,9 @@ Get the latest version from the [**Releases**](https://github.com/Ma77i7yahu/rog
 
 | Your copy | Download | Instructions |
 |---|---|---|
-| CD, with the official v1.2 update | `RogueSquadronMods-CD-v3.0.4.zip` | [README-CD](docs/README-CD.md) |
-| Steam | `RogueSquadronMods-Steam-v3.0.4.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
-| GOG | `RogueSquadronMods-GOG-v3.0.4.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
+| CD, with the official v1.2 update | `RogueSquadronMods-CD-v3.0.5.zip` | [README-CD](docs/README-CD.md) |
+| Steam | `RogueSquadronMods-Steam-v3.0.5.zip` | [README-Steam](docs/README-Steam.md) (unwrap the exe with Steamless first) |
+| GOG | `RogueSquadronMods-GOG-v3.0.5.zip` | [README-GOG](docs/README-GOG.md) (read the joystick note before creating a pilot) |
 
 **Optional:** `RogueSquadronHDTextures.pak` (147 MB) on the same page adds sharper ground, craft and building textures. Put it next to the installer.
 
@@ -33,6 +35,7 @@ Each zip holds the installer, the complete package (`RogueSquadronPackage.pak`),
 | Tougher probe droids (needs the package; can be turned off from 3.0.3) | On with the package | On: tested. Off: puts the original droid code back, not flown to the end |
 | Extra TIE Bombers on Barkhesh (needs the package; can be turned off from 3.0.3) | On with the package | On: tested. Off: checked in the mission, not flown to the end |
 | Joystick fix for Windows 10 and 11 | On | Tested on the CD version |
+| Camera and shake fix for high frame rates | On | Flown with Glide at 60 and 120 Hz; with Direct3D checked by program only |
 | Remove per-craft stick deadzones | On | Tested |
 | Remove aim assist (all craft except the Falcon) | On | Tested |
 | Remove aim assist for the Millennium Falcon | Off | Tested |
